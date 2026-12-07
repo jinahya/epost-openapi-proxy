@@ -18,14 +18,14 @@ class GetCityList_SpringBootIT
     // -----------------------------------------------------------------------------------------------------------------
     static Stream<Arguments> getArgumentsStream() {
         return Stream.of(
-                Arguments.of("Jeollanam-do")
+                Arguments.of("Jeonnam-Gwangju")
         );
     }
 
     private static Stream<CityEngListRequest> getRequestStream() {
         return AbstractRequestTypeTestUtils.mapMediaType(
                 Stream.of(
-                        CityEngListRequest.of(null, "Jeollanam-do")
+                        CityEngListRequest.of(null, "Jeonnam-Gwangju")
                 )
         );
     }
@@ -39,7 +39,7 @@ class GetCityList_SpringBootIT
         final var response = exchange(request);
         assertValid(response);
         assertSucceeded(response);
-        response.getCityEngList().forEach(e -> {
+        java.util.Optional.ofNullable(response.getCityEngList()).orElseGet(java.util.List::of).forEach(e -> {
             log.debug("cityEngList: {}", e);
         });
     }

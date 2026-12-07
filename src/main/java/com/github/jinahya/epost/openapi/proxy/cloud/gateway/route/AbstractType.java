@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.constraints.Size;
-import jakarta.xml.bind.Element;
+import org.w3c.dom.Element;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlAnyAttribute;
@@ -17,6 +17,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import javax.xml.namespace.QName;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -59,6 +61,21 @@ public abstract class AbstractType<SELF extends AbstractType<SELF>>
                 ",unknownElements=" + unknownElements +
                 ",unknownProperties=" + unknownProperties +
                 '}';
+    }
+
+    // ---------------------------------------------------------------------------------------------------- Serializable
+
+    /**
+     * Writes this object's fields; {@code unknownElements} is written as {@code null}, since {@link Element}s are not
+     * serializable.
+     */
+    @Serial
+    private void writeObject(final ObjectOutputStream output) throws IOException {
+        final var fields = output.putFields();
+        fields.put("unknownAttributes", unknownAttributes);
+        fields.put("unknownElements", null); // org.w3c.dom.Element is not Serializable
+        fields.put("unknownProperties", unknownProperties);
+        output.writeFields();
     }
 
     // ----------------------------------------------------------------------------------------- Jakarta Bean Validation

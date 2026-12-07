@@ -53,6 +53,7 @@ public class RoadEngFirstNameListResponse
         // -------------------------------------------------------------------------------------------------------------
         @JsonIgnore
         @EqualsAndHashCode.Exclude
+        @ToString.Exclude
         private transient RoadEngFirstNameListResponse parent;
 
         @Size(max = 1)

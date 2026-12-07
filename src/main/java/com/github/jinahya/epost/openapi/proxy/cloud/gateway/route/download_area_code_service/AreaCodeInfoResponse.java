@@ -9,7 +9,7 @@ import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.lang.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.File;
 import java.io.IOException;
@@ -79,8 +79,7 @@ public class AreaCodeInfoResponse
     }
 
     // -------------------------------------------------------------------------------------------------- request.dwldSe
-    @Nullable
-    public AreaCodeInfoRequest.DwldSe getRequestDwldSe() {
+    public AreaCodeInfoRequest.@Nullable DwldSe getRequestDwldSe() {
         return Optional.ofNullable(getRequestInstance())
                 .map(AreaCodeInfoRequest::getDwldSe)
                 .orElse(null);

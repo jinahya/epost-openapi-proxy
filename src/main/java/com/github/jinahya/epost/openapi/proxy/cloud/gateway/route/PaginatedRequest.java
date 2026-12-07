@@ -3,6 +3,12 @@ package com.github.jinahya.epost.openapi.proxy.cloud.gateway.route;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
+/**
+ * A request with {@code countPerPage} and {@code currentPage}. Implementations declare both as (Lombok-generated)
+ * properties.
+ *
+ * @param <T> self type parameter
+ */
 public interface PaginatedRequest<T extends AbstractRequestType<T> & PaginatedRequest<T>> {
 
     int MAX_COUNT_PER_PAGE = 50;
@@ -12,13 +18,9 @@ public interface PaginatedRequest<T extends AbstractRequestType<T> & PaginatedRe
     // ---------------------------------------------------------------------------------------------------- countPerPage
     @Positive
     @NotNull
-    default Integer getCountPerPage() {
-        return PaginatedRequestHelper.getCountPerPage(this);
-    }
+    Integer getCountPerPage();
 
-    default void setCountPerPage(final Integer countPerPage) {
-        PaginatedRequestHelper.setCountPerPage(this, countPerPage);
-    }
+    void setCountPerPage(Integer countPerPage);
 
     @SuppressWarnings({"unchecked"})
     default T countPerPage(final Integer countPerPage) {
@@ -29,13 +31,9 @@ public interface PaginatedRequest<T extends AbstractRequestType<T> & PaginatedRe
     // ----------------------------------------------------------------------------------------------------- currentPage
     @Positive
     @NotNull
-    default Integer getCurrentPage() {
-        return PaginatedRequestHelper.getCurrentPage(this);
-    }
+    Integer getCurrentPage();
 
-    default void setCurrentPage(final Integer currentPage) {
-        PaginatedRequestHelper.setCurrentPage(this, currentPage);
-    }
+    void setCurrentPage(Integer currentPage);
 
     @SuppressWarnings({"unchecked"})
     default T currentPage(final Integer currentPage) {
@@ -44,6 +42,7 @@ public interface PaginatedRequest<T extends AbstractRequestType<T> & PaginatedRe
     }
 
     default T forNextPage() {
-        return currentPage(getCurrentPage() + 1);
+        final var current = getCurrentPage();
+        return currentPage(current == null ? 1 : current + 1);
     }
 }

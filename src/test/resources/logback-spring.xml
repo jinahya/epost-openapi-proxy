@@ -2,6 +2,9 @@
 <configuration>
 
   <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+  <!-- the service key is masked in messages -->
+  <property name="CONSOLE_LOG_PATTERN"
+            value="%d{HH:mm:ss.SSS} %5p [%t] %logger{36} : %replace(%msg){'(?i)(servicekey=|servicekey, _genkey_1=)[^&amp;\s&quot;]+', '$1****'}%n%wEx"/>
   <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
 
   <!--  <root level="debug">-->
@@ -9,6 +12,7 @@
     <appender-ref ref="CONSOLE"/>
   </root>
 
+  <springProfile name="dev">
   <logger name="org.springframework" level="trace"/>
   <logger name="org.springframework.boot.autoconfigure.web" level="trace"/>
   <logger name="org.springframework.core.codec.StringDecoder" level="trace"/>
@@ -16,7 +20,8 @@
   <logger name="org.springframework.cloud.gateway.handler.RoutePredicateHandlerMapping" level="trace"/>
   <logger name="org.springframework.http.server.reactive" level="trace"/>
   <logger name="org.springframework.web.reactive" level="trace"/>
-  <logger name="readtor.netty" level="debug"/>
+  <logger name="reactor.netty" level="debug"/>
   <logger name="redisratelimiter" level="debug"/>
+  </springProfile>
 
 </configuration>

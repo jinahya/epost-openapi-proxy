@@ -1,5 +1,6 @@
 package com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_new_adress_area_cd_service;
 
+import com.github.jinahya.epost.openapi.proxy.web.bind._Pagination;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_new_adress_area_cd_service.NewAddressListAreaCdRequest;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_new_adress_area_cd_service.NewAddressListAreaCdResponse;
 import com.github.jinahya.epost.openapi.proxy.web.bind._ApiController;
@@ -20,9 +21,8 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.Objects;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.concurrent.atomic.LongAdder;
 
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_new_adress_area_cd_service._RetrieveNewAdressAreaCdServiceApiConstants.PATH_SEGMENT_NAME_SEARCH_SE;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_new_adress_area_cd_service._RetrieveNewAdressAreaCdServiceApiConstants.PATH_SEGMENT_NAME_SRCHWRD;
@@ -62,45 +62,11 @@ class RetrieveNewAdressAreaCdServiceApiController
             final ServerWebExchange exchange,
             @PathVariable(PATH_SEGMENT_NAME_SEARCH_SE) final NewAddressListAreaCdRequest.SearchSe searchSe,
             @PathVariable(PATH_SEGMENT_NAME_SRCHWRD) final String srchwrd) {
-        final var total = new AtomicReference<Integer>();
-        final var count = new LongAdder();
-        return Mono.just(NewAddressListAreaCdRequest.of(
-                        null,
-                        searchSe,
-                        srchwrd,
-                        32,
-                        1
-                ))
-                .expand(r -> Mono.just(r.forNextPage()))
-                .flatMapSequential(
+        return _Pagination.paginate(
+                        p -> NewAddressListAreaCdRequest.of(null, searchSe, srchwrd, _Pagination.COUNT_PER_PAGE, p),
                         r -> service().exchange(r),
-                        5,
-                        1
+                        NewAddressListAreaCdResponse::getNewAddressListAreaCdList
                 )
-                .doOnError(t -> {
-                    log.error("failed to exchange", t);
-                })
-                .onErrorComplete()
-                .switchOnFirst((s, f) -> {
-                    if (s.hasValue()) {
-                        final var response = s.get();
-                        assert response != null;
-                        final var cmmMsgHeader = response.getCmmMsgHeader();
-                        total.compareAndSet(null, cmmMsgHeader.getTotalCount());
-                    }
-                    return f;
-                })
-                .flatMap(r -> Flux.fromIterable(r.getNewAddressListAreaCdList()))
-                .<NewAddressListAreaCdResponse.NewAddressListAreaCd>handle((e, s) -> {
-                    count.increment();
-                    final var t = total.get();
-                    final var c = count.sum();
-                    if (t == null || c <= t) {
-                        s.next(e);
-                    } else {
-                        s.complete();
-                    }
-                })
                 .map(this::model);
     }
 }

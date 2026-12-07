@@ -71,7 +71,15 @@ public final class _XMLInputFactory_Utils {
     }
 
     // -----------------------------------------------------------------------------------------------------------------
-    private static final XMLInputFactory XML_INPUT_FACTORY = XMLInputFactory.newFactory();
+    private static final XMLInputFactory XML_INPUT_FACTORY;
+
+    static {
+        final var factory = XMLInputFactory.newFactory();
+        // no DTDs, no external entities (XXE)
+        factory.setProperty(XMLInputFactory.SUPPORT_DTD, Boolean.FALSE);
+        factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, Boolean.FALSE);
+        XML_INPUT_FACTORY = factory;
+    }
 
     /**
      * Unmarshals an instance of specified type from specified source with no namespaces.
@@ -88,11 +96,21 @@ public final class _XMLInputFactory_Utils {
             throws JAXBException {
         Objects.requireNonNull(context, "context is null");
         Objects.requireNonNull(source, "source is null");
-        synchronized (XML_INPUT_FACTORY) {
-            final var reader = new _NoNamespace_StreamReaderDelegate(createXMLStreamReader(XML_INPUT_FACTORY, source));
+        final XMLStreamReader delegate;
+        synchronized (XML_INPUT_FACTORY) { // StAX doesn't guarantee a thread-safe factory
+            delegate = createXMLStreamReader(XML_INPUT_FACTORY, source);
+        }
+        final var reader = new _NoNamespace_StreamReaderDelegate(delegate);
+        try {
             return context.createUnmarshaller()
                     .unmarshal(reader, type)
                     .getValue();
+        } finally {
+            try {
+                reader.close();
+            } catch (final javax.xml.stream.XMLStreamException xmlse) {
+                // ignored; the source is owned by the caller
+            }
         }
     }
 

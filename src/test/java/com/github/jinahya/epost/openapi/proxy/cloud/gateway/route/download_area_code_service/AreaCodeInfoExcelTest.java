@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.springframework.lang.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.awt.*;
 import java.io.File;
@@ -127,35 +127,30 @@ class AreaCodeInfoExcelTest {
             cellStyle.setDataFormat((short) BuiltinFormats.getBuiltinFormat("@"));
             // https://poi.apache.org/apidocs/dev/org/apache/poi/ss/usermodel/BuiltinFormats.html
             assert cellStyle.getDataFormat() == 0x31;
-            try {
-                for (var e = zipFile.entries(); e.hasMoreElements(); ) {
-                    final var entry = e.nextElement();
-                    if (entry.isDirectory() || !entry.getName().endsWith(".txt")) {
-                        continue;
-                    }
-                    final String name;
-                    {
-                        var n = entry.getName();
-                        n = n.substring(n.lastIndexOf('/') + 1, n.length() - 4);
-                        name = n;
-                    }
-                    log.debug("name: {}", name);
-                    final var sheet = workbook.createSheet(name);
-                    try (var stream = zipFile.getInputStream(entry)) {
-                        entryToSheet(stream, sheet, cellStyle);
-                    }
+            for (var e = zipFile.entries(); e.hasMoreElements(); ) {
+                final var entry = e.nextElement();
+                if (entry.isDirectory() || !entry.getName().endsWith(".txt")) {
+                    continue;
                 }
-                final File target = new File(source.getParent(), source.getName() + ".xlsx");
-                log.debug("target.path: {}", target.getAbsolutePath());
-                try (var output = spy(new FileOutputStream(target))) {
-                    workbook.write(output);
-                    verify(output, atLeast(1)).flush();
+                final String name;
+                {
+                    var n = entry.getName();
+                    n = n.substring(n.lastIndexOf('/') + 1, n.length() - 4);
+                    name = n;
                 }
-                log.debug("target.size: {}", target.length());
-            } finally {
-                final var result = workbook.dispose(); // deprecated; // TODO: remove this try-finally
-                assert result;
+                log.debug("name: {}", name);
+                final var sheet = workbook.createSheet(name);
+                try (var stream = zipFile.getInputStream(entry)) {
+                    entryToSheet(stream, sheet, cellStyle);
+                }
             }
+            final File target = new File(source.getParent(), source.getName() + ".xlsx");
+            log.debug("target.path: {}", target.getAbsolutePath());
+            try (var output = spy(new FileOutputStream(target))) {
+                workbook.write(output);
+                verify(output, atLeast(1)).flush();
+            }
+            log.debug("target.size: {}", target.length());
         }
     }
 
@@ -176,20 +171,15 @@ class AreaCodeInfoExcelTest {
                     workbook.setCompressTempFiles(true);
                     final var cellStyle = workbook.createCellStyle();
                     cellStyle.setDataFormat((short) BuiltinFormats.getBuiltinFormat("@"));
-                    try {
-                        final var sheet = workbook.createSheet(name);
-                        entryToSheet(zipFile.getInputStream(entry), sheet, cellStyle);
-                        final File target = new File(source.getParent(), source.getName() + '_' + name + ".xlsx");
-                        log.debug("target.path: {}", target.getAbsolutePath());
-                        try (var output = spy(new FileOutputStream(target))) {
-                            workbook.write(output);
-                            verify(output, atLeast(1)).flush();
-                        }
-                        log.debug("target.size: {}", target.length());
-                    } finally {
-                        final var result = workbook.dispose(); // deprecated; // TODO: remove this try-finally
-                        assert result;
+                    final var sheet = workbook.createSheet(name);
+                    entryToSheet(zipFile.getInputStream(entry), sheet, cellStyle);
+                    final File target = new File(source.getParent(), source.getName() + '_' + name + ".xlsx");
+                    log.debug("target.path: {}", target.getAbsolutePath());
+                    try (var output = spy(new FileOutputStream(target))) {
+                        workbook.write(output);
+                        verify(output, atLeast(1)).flush();
                     }
+                    log.debug("target.size: {}", target.length());
                 }
             }
         }
@@ -217,20 +207,15 @@ class AreaCodeInfoExcelTest {
                         workbook.setCompressTempFiles(true);
                         final var cellStyle = workbook.createCellStyle();
                         cellStyle.setDataFormat((short) BuiltinFormats.getBuiltinFormat("@"));
-                        try {
-                            final var sheet = workbook.createSheet(name);
-                            entryToSheet(zipFile.getInputStream(entry), sheet, cellStyle);
-                            final var target = new File(source.getParent(), source.getName() + '_' + name + ".xlsx");
-                            log.debug("target.path: {}", target.getAbsolutePath());
-                            try (var output = spy(new FileOutputStream(target))) {
-                                workbook.write(output);
-                                verify(output, atLeast(1)).flush();
-                            }
-                            log.debug("target.size: {}", target.length());
-                        } finally {
-                            final var result = workbook.dispose(); // deprecated; // TODO: remove this try-finally
-                            assert result;
+                        final var sheet = workbook.createSheet(name);
+                        entryToSheet(zipFile.getInputStream(entry), sheet, cellStyle);
+                        final var target = new File(source.getParent(), source.getName() + '_' + name + ".xlsx");
+                        log.debug("target.path: {}", target.getAbsolutePath());
+                        try (var output = spy(new FileOutputStream(target))) {
+                            workbook.write(output);
+                            verify(output, atLeast(1)).flush();
                         }
+                        log.debug("target.size: {}", target.length());
                     } catch (final IOException ioe) {
                         throw new RuntimeException(ioe);
                     }

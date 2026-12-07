@@ -6,7 +6,8 @@ epost:
 management:
   endpoint:
     gateway:
-      enabled: true # https://github.com/spring-cloud/spring-cloud-gateway/issues/3111
+      access: read-only # never unrestricted: POST /actuator/gateway/routes could add a route leaking the service key
+      # https://github.com/spring-cloud/spring-cloud-gateway/issues/3111
     health:
       show-details: always
   endpoints:
@@ -23,26 +24,26 @@ management:
 spring:
   application:
     name: epost-openapi-proxy
+  webflux:
+    problemdetails:
+      enabled: true # RFC 9457 error bodies (e.g., UpstreamResponseException -> 502 with returnCode/errMsg)
   cloud:
     gateway:
-      actuator:
-        verbose:
-          enabled: true
-      filter:
-        local-response-cache:
-          enabled: true    # default: false
-          size: 32MB       # default: not-specified
-          time-to-live: 8m # default: 5m
-      global-filter:
-        local-response-cache:
-          enabled: true    # default: true
-      httpclient:
-        # https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway/http-timeouts-configuration.html
-        connect-timeout: 1024  # connect-timeout must be specified in milliseconds.
-        response-timeout: PT8S # response-timeout must be specified as a java.time.Duration
-        wiretap: true
-      httpserver:
-        wiretap: true
+      server:
+        webflux:
+          filter:
+            local-response-cache:
+              enabled: true    # default: false
+              size: 32MB       # default: not-specified
+              time-to-live: 8m # default: 5m
+          global-filter:
+            local-response-cache:
+              enabled: true    # default: true
+          httpclient:
+            # https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway/http-timeouts-configuration.html
+            connect-timeout: 1024  # connect-timeout must be specified in milliseconds.
+            response-timeout: PT8S # response-timeout must be specified as a java.time.Duration
+            # wiretap: see application-epost-openapi-proxy-development.yaml (dev only)
 #  main:
 #    allow-circular-references: true
   profiles:
@@ -51,8 +52,7 @@ spring:
       development:
         - dev
       production:
-        - dev
-        - prod
+        - prod # never dev: no wire logging in production
 
 springdoc:
   show-actuator: true

@@ -100,10 +100,12 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
     private static StateEngList state() {
         return Optional.ofNullable(state).orElseGet(() -> {
             state = mock(StateEngList.class);
-            given(state.getStateEngName()).willReturn("Jeollanam-do");
+            given(state.getStateEngName()).willReturn("Jeonnam-Gwangju");
             return state;
         });
     }
+
+    private static final java.util.Set<String> STATES_WITHOUT_CITIES = java.util.Set.of("Sejong-si");
 
     @Order(ORDER_STATES)
     @DisplayName("GET /.../states")
@@ -125,7 +127,12 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
                 .allSatisfy(m -> {
                     validate(m);
                 });
-        state = getRandomContent(states);
+        // Sejong-si (a special self-governing city) has no cities/districts; it'd make the following steps empty
+        state = getRandomContent(
+                states.stream()
+                        .filter(m -> !STATES_WITHOUT_CITIES.contains(m.getContent().getStateEngName()))
+                        .toList()
+        );
     }
 
     @Order(ORDER_STATE)

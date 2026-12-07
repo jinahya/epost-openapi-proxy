@@ -11,15 +11,15 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.web.reactive.context.ReactiveWebServerInitializedEvent;
-import org.springframework.boot.web.server.WebServer;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.web.server.reactive.context.ReactiveWebServerInitializedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
-import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.util.Objects;
+import java.util.Optional;
 
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
@@ -32,30 +32,42 @@ abstract class __ApiService {
     // ---------------------------------------------------------------------------------------------------- CONSTRUCTORS
 
     // -----------------------------------------------------------------------------------------------------------------
+    /**
+     * Captures the builder Spring Boot configures (codecs, observation, customizers); falls back to a plain builder
+     * when none is available.
+     */
+    @Autowired
+    void setWebClientBuilderProvider(final ObjectProvider<WebClient.Builder> webClientBuilderProvider) {
+        this.webClientBuilderProvider = webClientBuilderProvider;
+    }
+
+    /**
+     * Builds, once, the client for calling this application's own gateway routes, when the (main) web server starts.
+     *
+     * @param event the event.
+     */
     @EventListener
     protected // required
     void onApplicationEvent(final ReactiveWebServerInitializedEvent event) {
-        webServer = event.getWebServer();
+        if (event.getApplicationContext().getServerNamespace() != null) {
+            return; // e.g., the "management" server on a separate port
+        }
+        final var builder = Optional.ofNullable(webClientBuilderProvider)
+                .map(p -> p.getIfAvailable(WebClient::builder))
+                .orElseGet(WebClient::builder);
+        // loopback; no (blocking) host name resolution, and works regardless of the host's LAN address
+        webClient = builder.clone()
+                .baseUrl("http://127.0.0.1:" + event.getWebServer().getPort())
+                .build();
     }
-
-    // ------------------------------------------------------------------------------------------------------- webServer
 
     // ------------------------------------------------------------------------------------------------------- webClient
     private WebClient webClient() {
-        assert webServer != null;
-        if (webClient == null) {
-            String localhost;
-            try {
-                localhost = InetAddress.getLocalHost().getHostAddress();
-            } catch (final UnknownHostException uhe) {
-                log.warn("failed to get localhost", uhe);
-                localhost = "localhost";
-            }
-            return WebClient.builder()
-                    .baseUrl("http://" + localhost + ':' + webServer.getPort())
-                    .build();
+        final var client = webClient;
+        if (client == null) {
+            throw new IllegalStateException("the web server has not been initialized, yet");
         }
-        return webClient;
+        return client;
     }
 
     /**
@@ -91,9 +103,9 @@ abstract class __ApiService {
     // -----------------------------------------------------------------------------------------------------------------
     @Setter(AccessLevel.NONE)
     @Getter(AccessLevel.NONE)
-    private WebServer webServer;
+    private ObjectProvider<WebClient.Builder> webClientBuilderProvider;
 
     @Setter(AccessLevel.NONE)
     @Getter(AccessLevel.NONE)
-    private WebClient webClient;
+    private volatile WebClient webClient;
 }

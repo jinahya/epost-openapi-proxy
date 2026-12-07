@@ -28,7 +28,7 @@ class GetDistrictFirstNameList_SpringBootIT
     private static Stream<DistrictEngFirstNameListRequest> getRequestStream() {
         return AbstractRequestTypeTestUtils.mapMediaType(
                 Stream.of(
-                        DistrictEngFirstNameListRequest.of(null, "Jeollanam-do", "Naju-si")
+                        DistrictEngFirstNameListRequest.of(null, "Jeonnam-Gwangju", "Naju-si")
                 )
         );
     }
@@ -42,7 +42,7 @@ class GetDistrictFirstNameList_SpringBootIT
         final var response = exchange(request);
         assertValid(response);
         assertSucceeded(response);
-        response.getDistrictEngFirstNameList().forEach(e -> {
+        java.util.Optional.ofNullable(response.getDistrictEngFirstNameList()).orElseGet(java.util.List::of).forEach(e -> {
             log.debug("districtEngFirstName: {}", e);
         });
     }

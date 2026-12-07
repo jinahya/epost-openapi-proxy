@@ -1,7 +1,8 @@
 package com.github.jinahya.epost.openapi.proxy._hidden._com.faterxml.jackson.databind;
 
-import com.fasterxml.jackson.databind.ObjectReader;
+import tools.jackson.databind.ObjectReader;
 
+import java.lang.reflect.InvocationTargetException;
 import java.util.Objects;
 
 @SuppressWarnings({
@@ -27,7 +28,13 @@ public final class _ObjectReader_Utils {
                 @SuppressWarnings({"unchecked"})
                 final var result = (VALUE) method.invoke(reader, source);
                 return result;
-            } catch (ReflectiveOperationException roe) {
+            } catch (final InvocationTargetException ite) {
+                // e.g., tools.jackson.core.JacksonException (unchecked, in Jackson 3)
+                if (ite.getCause() instanceof RuntimeException re) {
+                    throw re;
+                }
+                throw new RuntimeException("unable to read value from " + source + " of " + type, ite.getCause());
+            } catch (final ReflectiveOperationException roe) {
                 throw new RuntimeException("unable to read value from " + source + " of " + type, roe);
             }
         }

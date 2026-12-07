@@ -208,7 +208,7 @@ class DownloadAreaCodeServiceApiController
                                 beforeCommit(exchange.getResponse(), r -> {
                                     // https://stackoverflow.com/a/20933751/330457
                                     // https://stackoverflow.com/q/93551/330457
-                                    final var encoded = URLEncoder.encode(v, StandardCharsets.UTF_8);
+                                    final var encoded = URLEncoder.encode(v, StandardCharsets.UTF_8).replace("+", "%20"); // RFC 5987
                                     if (encoded.equals(v)) {
                                         r.getHeaders().setContentDisposition(
                                                 ContentDisposition.attachment().filename(encoded).build()

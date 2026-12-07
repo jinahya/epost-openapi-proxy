@@ -1,7 +1,6 @@
 package com.github.jinahya.epost.openapi.proxy.core.convert.converter;
 
 import org.springframework.core.convert.converter.Converter;
-import org.springframework.lang.NonNull;
 
 import java.util.Objects;
 import java.util.function.Function;
@@ -27,7 +26,7 @@ public abstract class StringToEnumConverter<E extends Enum<E>>
 
     // -----------------------------------------------------------------------------------------------------------------
     @Override
-    public E convert(@NonNull final String source) {
+    public E convert(final String source) {
 //        return Optional.ofNullable(source)
 //                .map(converter)
 //                .orElse(null);

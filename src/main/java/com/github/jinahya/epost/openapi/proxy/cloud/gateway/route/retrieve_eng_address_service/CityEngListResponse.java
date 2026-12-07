@@ -67,6 +67,7 @@ public class CityEngListResponse
         // -------------------------------------------------------------------------------------------------------------
         @JsonIgnore
         @EqualsAndHashCode.Exclude
+        @ToString.Exclude
         private transient CityEngListResponse parent;
 
         @NotBlank

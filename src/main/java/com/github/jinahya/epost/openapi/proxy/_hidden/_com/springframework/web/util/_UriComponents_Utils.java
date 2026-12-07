@@ -3,6 +3,9 @@ package com.github.jinahya.epost.openapi.proxy._hidden._com.springframework.web.
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
+import org.springframework.web.util.UriUtils;
+
+import java.nio.charset.StandardCharsets;
 
 import java.util.Optional;
 
@@ -17,9 +20,16 @@ import java.util.Optional;
 })
 public final class _UriComponents_Utils {
 
+    /**
+     * Returns the last path segment (without any {@code ;} parameters) of specified URI.
+     *
+     * @param uri     the URI.
+     * @param encoded {@code true} if the {@code uri} is percent-encoded, in which case the result is decoded.
+     * @return an optional of the last path segment.
+     */
     public static Optional<String> getFile(final String uri, final boolean encoded) {
-        final var builder = UriComponentsBuilder.fromUriString(uri);
-        final var built = builder.build(encoded);
+        // build() (not build(true)), so that a not-actually-encoded uri (e.g., raw Korean) doesn't fail
+        final var built = UriComponentsBuilder.fromUriString(uri).build();
         return built.getPathSegments().stream().reduce((ps1, ps2) -> ps2)
                 .map(lps -> {
                     final var indexOfSemicolon = lps.indexOf(';');
@@ -28,6 +38,7 @@ public final class _UriComponents_Utils {
                     }
                     return lps;
                 })
+                .map(v -> encoded ? UriUtils.decode(v, StandardCharsets.UTF_8) : v)
                 .filter(v -> !v.isBlank())
                 ;
     }

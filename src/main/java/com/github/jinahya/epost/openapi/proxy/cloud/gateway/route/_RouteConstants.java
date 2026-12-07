@@ -15,6 +15,8 @@ public final class _RouteConstants {
      */
     public static final String REQUEST_URI_POSTAL = "/postal";
 
+    public static final String REQUEST_URI_TRACE = "/trace";
+
     // -----------------------------------------------------------------------------------------------------------------
     public static final String PARAM_SERVICE_KEY = "serviceKey";
 

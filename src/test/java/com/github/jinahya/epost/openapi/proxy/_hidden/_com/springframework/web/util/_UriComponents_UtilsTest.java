@@ -42,4 +42,14 @@ class _UriComponents_UtilsTest {
         log.debug("uri: {}", uri);
         log.debug("file: {}", file);
     }
+
+    @org.junit.jupiter.api.Test
+    void getFile__decoded() {
+        org.assertj.core.api.Assertions.assertThat(
+                        _UriComponents_Utils.getFile("http://www.daum.net/a/b/%EA%B0%80%EB%82%98%EB%8B%A4.zip;a=b", true))
+                .hasValue("가나다.zip");
+        org.assertj.core.api.Assertions.assertThat(
+                        _UriComponents_Utils.getFile("http://www.daum.net/a/b/가나다.zip", false))
+                .hasValue("가나다.zip");
+    }
 }
