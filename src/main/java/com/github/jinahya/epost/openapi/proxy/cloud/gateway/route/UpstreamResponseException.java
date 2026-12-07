@@ -13,8 +13,8 @@ import java.util.Optional;
  * {@code successYN=N}, or {@code returnCode} other than {@code 00}).
  * <p>
  * Being a {@link ResponseStatusException}, it is rendered as {@code 502 Bad Gateway} (and as an RFC 9457
- * {@code ProblemDetail}, carrying {@code returnCode} and {@code errMsg}, when problem details are enabled) instead of an
- * opaque {@code 500}.
+ * {@code ProblemDetail}, carrying {@code returnCode} and {@code errMsg}, when problem details are enabled) instead of
+ * an opaque {@code 500}.
  */
 public class UpstreamResponseException
         extends ResponseStatusException {

@@ -19,7 +19,6 @@ import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.MediaTypes;
 import org.springframework.hateoas.server.core.TypeReferences;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 
 import static org.assertj.core.api.Assertions.assertThat;

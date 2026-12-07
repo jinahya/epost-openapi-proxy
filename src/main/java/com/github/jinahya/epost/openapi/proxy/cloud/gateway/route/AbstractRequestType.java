@@ -86,8 +86,8 @@ public abstract class AbstractRequestType<SELF extends AbstractRequestType<SELF>
                 })
                 .headers(headersConfigurer)
                 .exchangeToMono(r -> r.statusCode().is2xxSuccessful()
-                                      ? r.bodyToMono(responseType).map(AbstractResponseType::get)
-                                      : r.createError())
+                        ? r.bodyToMono(responseType).map(AbstractResponseType::get)
+                        : r.createError())
                 .handle((r, s) -> {
                     final var cmmMsgHeader = r.getCmmMsgHeader();
                     if (cmmMsgHeader == null || !cmmMsgHeader.isSucceeded()) {

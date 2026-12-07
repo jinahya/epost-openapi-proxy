@@ -44,8 +44,8 @@ spring:
             connect-timeout: 1024  # connect-timeout must be specified in milliseconds.
             response-timeout: PT8S # response-timeout must be specified as a java.time.Duration
             # wiretap: see application-epost-openapi-proxy-development.yaml (dev only)
-#  main:
-#    allow-circular-references: true
+  #  main:
+  #    allow-circular-references: true
   profiles:
     default: development
     group:

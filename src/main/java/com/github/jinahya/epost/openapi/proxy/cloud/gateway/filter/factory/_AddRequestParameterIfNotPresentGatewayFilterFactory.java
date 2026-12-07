@@ -33,8 +33,8 @@ class _AddRequestParameterIfNotPresentGatewayFilterFactory
         final var name = Objects.requireNonNull(config.getName(), "name is null");
         final var value = Objects.requireNonNull(config.getValue(), "value is null");
         final var param = URLEncoder.encode(name, StandardCharsets.UTF_8)
-                          + '='
-                          + URLEncoder.encode(value, StandardCharsets.UTF_8);
+                + '='
+                + URLEncoder.encode(value, StandardCharsets.UTF_8);
         return (exchange, chain) -> {
             final var request = exchange.getRequest();
             if (isPresent(request, name)) {

@@ -6,9 +6,11 @@
 
 ## Abstract
 
-An application for
-proxying [과학기술정보통신부 우정사업본부 APIs](https://www.data.go.kr/tcs/dss/selectDataSetList.do?dType=API&keyword=%EA%B3%BC%ED%95%99%EA%B8%B0%EC%88%A0%EC%A0%95%EB%B3%B4%ED%86%B5%EC%8B%A0%EB%B6%80+%EC%9A%B0%EC%A0%95%EC%82%AC%EC%97%85%EB%B3%B8%EB%B6%80&operator=AND&detailKeyword=&publicDataPk=&recmSe=N&detailText=&relatedKeyword=&commaNotInData=&commaAndData=&commaOrData=&must_not=&tabId=&dataSetCoreTf=&coreDataNm=&sort=&relRadio=&orgFullName=&orgFilter=&org=&orgSearch=&currentPage=1&perPage=10&brm=&instt=&svcType=&kwrdArray=&extsn=&coreDataNmArray=&pblonsipScopeCode=)
+A library for building a proxy application of [과학기술정보통신부 우정사업본부 APIs](https://www.data.go.kr/tcs/dss/selectDataSetList.do?dType=API&keyword=%EA%B3%BC%ED%95%99%EA%B8%B0%EC%88%A0%EC%A0%95%EB%B3%B4%ED%86%B5%EC%8B%A0%EB%B6%80+%EC%9A%B0%EC%A0%95%EC%82%AC%EC%97%85%EB%B3%B8%EB%B6%80&operator=AND&detailKeyword=&publicDataPk=&recmSe=N&detailText=&relatedKeyword=&commaNotInData=&commaAndData=&commaOrData=&must_not=&tabId=&dataSetCoreTf=&coreDataNm=&sort=&relRadio=&orgFullName=&orgFilter=&org=&orgSearch=&currentPage=1&perPage=10&brm=&instt=&svcType=&kwrdArray=&extsn=&coreDataNmArray=&pblonsipScopeCode=)
 using [Spring Cloud Gateway](https://spring.io/projects/spring-cloud-gateway).
+
+본 모듈은 실행 가능한 애플리케이션이 아닌 **라이브러리** 이다. `@SpringBootApplication` 을 포함하지 않으며, 이를 의존하는 Spring Boot
+(WebFlux) 애플리케이션이 route 정의, API controller/service 등을 가져다 쓰는 구조이다. (아래 [Usage](#usage) 참고)
 
 기본적으로 [공공데이터포털] 에서 발급받은 `인증키`(`serviceKey`) 를 이용하여 `openapi.epost.go.kr` 를 호출하는 방법은 아래와 같다.
 
@@ -74,12 +76,75 @@ sequenceDiagram
 | [도로명주소조회서비스]    | 새주소 5자리 우편번호 조회서비스   | `retrieve_new_adress_area_cd_service`            |       |
 | [국내우편물 종적 조회 서비스] | 국내우편물 배송조회 서비스 | `retrieve_longitudinal_service`                  | 등기번호(`rgist`)로 조회 |
 
+## Usage
+
+### Dependency
+
+```xml
+<dependency>
+  <groupId>io.github.jinahya</groupId>
+  <artifactId>epost-openapi-proxy</artifactId>
+  <version>${version.epost-openapi-proxy}</version>
+</dependency>
+```
+
+Spring Boot 4.2 / Spring Cloud 2026.0 (Gateway Server WebFlux) 기반이며, 이들 의존성은 `compile` scope 로 전이된다.
+
+### Component scan
+
+본 라이브러리는 auto-configuration 을 제공하지 않는다. 애플리케이션에서 `com.github.jinahya.epost.openapi.proxy` 패키지를 scan
+해야 하며, 패키지 마커로 `NoOp` class 를 사용할 수 있다.
+
+```java
+@EnableHypermediaSupport(type = EnableHypermediaSupport.HypermediaType.HAL, stacks = WebStack.WEBFLUX)
+@ComponentScan(basePackageClasses = {
+        Application.class,
+        com.github.jinahya.epost.openapi.proxy.NoOp.class
+})
+@SpringBootApplication
+public class Application {
+
+    public static void main(final String... args) {
+        SpringApplication.run(Application.class, args);
+    }
+}
+```
+
 ### Configuration
 
-* 모든 route 는 `epost-openapi-proxy-routes.yaml` 에 정의되어 있고, `application-epost-openapi-proxy-development.yaml` 과
-  `application-epost-openapi-proxy-production.yaml` 이 이를 import 한다.
-* wire logging (`wiretap`) 은 development 에서만 켜진다. 테스트용 logback 설정은 로그에서 `serviceKey` 값을 `****` 로 가린다.
+route 정의는 jar 에 포함된 설정 파일을 import 하여 사용한다.
+
+| resource                                            | description                                     |
+|-----------------------------------------------------|-------------------------------------------------|
+| `epost-openapi-proxy-routes.yaml`                   | 모든 route 와 공통 `default-filters` (profile 무관)     |
+| `application-epost-openapi-proxy-development.yaml`  | routes import + wire logging (`wiretap`) 켬      |
+| `application-epost-openapi-proxy-production.yaml`   | routes import + wire logging (`wiretap`) 끔      |
+
+애플리케이션의 설정에서 위 파일 중 하나를 import 하고, `인증키`를 `epost.openapi.proxy.service-key` 로 지정한다.
+
+```yaml
+spring:
+  config:
+    import: classpath:application-epost-openapi-proxy-production.yaml
+
+epost:
+  openapi:
+    proxy:
+      service-key: ${SERVICE_KEY} # URL-decoded
+```
+
+* 모든 route 에 `serviceKey` 파라미터가 (없는 경우에만) 추가된다. (`_AddRequestParameterIfNotPresent`)
+* 응답 캐싱을 원하면 `spring-boot-starter-cache` 와 `caffeine` 을 추가하고
+  `spring.cloud.gateway.server.webflux.filter.local-response-cache.enabled=true` 로 설정한다. (본 라이브러리에서 이들은
+  `runtime` scope 이므로 전이되지 않는다.)
+* `/api/...` endpoint 들은 내부적으로 자기 자신(`http://127.0.0.1:<port>/postal/...`)의 route 를 호출한다.
 * `openapi.epost.go.kr` 는 HTTP 만 지원한다 (HTTPS 불가).
+* wire logging 은 request line 의 `serviceKey` 를 그대로 노출하므로, development 에서만 켜고 로그 패턴에서 가리도록 한다.
+  (참고: [`src/test/resources/logback-test.xml`](src/test/resources/logback-test.xml))
+* actuator 의 gateway endpoint 를 노출할 경우 반드시 `management.endpoint.gateway.access=read-only` 로 설정한다.
+  (`unrestricted` 이면 `POST /actuator/gateway/routes` 로 `인증키`를 유출하는 route 를 추가할 수 있다.)
+
+전체 설정 예시는 [`src/test/resources/application.yaml`](src/test/resources/application.yaml) 를 참고한다.
 
 ## How to build
 
@@ -109,9 +174,10 @@ $ SERVICE_KEY='...==' ./mvnw -Pfailsafe clean verify
 
 ---
 
-## How to run
+## How to run (for development)
 
-본 모듈은 `@SpringBootApplication` 으로 annotate 된 class 를 (`main`이 아닌) `test` 모듈에 포함하고 있다.
+라이브러리 자체는 실행할 수 없다. 개발/확인 용도로 `test` 소스에 샘플 애플리케이션(`com.mycompany.Application`)이 포함되어 있으며,
+이는 배포되는 jar 에 포함되지 않는다.
 
 아래와 같이 실행한 후 [Swagger UI](http://localhost:8080/swagger-ui.html) 를 열어서 확인한다.
 
@@ -121,7 +187,7 @@ $ SERVICE_KEY='...==' ./mvnw spring-boot:test-run
 
 ---
 
-## How to use / extend
+## Sample application
 
 See [epost-openapi-proxy-sample-application](https://github.com/onacit/epost-openapi-proxy-sample-application).
 

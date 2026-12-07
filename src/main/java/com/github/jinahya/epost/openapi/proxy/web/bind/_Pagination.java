@@ -32,8 +32,8 @@ public final class _Pagination {
     public static final int COUNT_PER_PAGE = 32;
 
     /**
-     * The maximum number of pages read for a single client request; bounds the upstream traffic (and the daily quota)
-     * a single client request may consume.
+     * The maximum number of pages read for a single client request; bounds the upstream traffic (and the daily quota) a
+     * single client request may consume.
      */
     public static final int MAX_PAGES = 100;
 
