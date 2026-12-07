@@ -226,10 +226,7 @@ __service_key.sh
 
 
 #src/test/resources/application.yaml
-src/test/resources/com/github/jinahya/epost/openapi/proxy/cloud/gateway/route/download_area_code_service/zipcode_DB.zip
-src/test/resources/com/github/jinahya/epost/openapi/proxy/cloud/gateway/route/download_area_code_service/areacd_chgaddr_DB.zip
-src/test/resources/com/github/jinahya/epost/openapi/proxy/cloud/gateway/route/download_area_code_service/areacd_rangeaddr_DB.zip
-src/test/resources/com/github/jinahya/epost/openapi/proxy/cloud/gateway/route/download_area_code_service/areacd_pobox_DB.zip
+src/test/resources/com/github/jinahya/epost/openapi/proxy/cloud/gateway/route/download_area_code_service/*.zip
 
 
 
@@ -241,8 +238,19 @@ src/test/resources/com/github/jinahya/epost/openapi/proxy/cloud/gateway/route/do
 
 
 
+# ----------------------------------------------------------------------------------------------------------------------
+# Created by https://www.toptal.com/developers/gitignore/api/jenv
+# Edit at https://www.toptal.com/developers/gitignore?templates=jenv
 
+### JEnv ###
+# JEnv local Java version configuration file
+.java-version
 
+# Used by previous versions of JEnv
+.jenv-version
+
+# End of https://www.toptal.com/developers/gitignore/api/jenv
+# ----------------------------------------------------------------------------------------------------------------------
 
 
 

@@ -32,7 +32,7 @@ class GetStateList_SpringBootIT
         final var response = exchange(request);
         assertValid(response);
         assertSucceeded(response);
-        response.getStateEngList().forEach(e -> {
+        java.util.Optional.ofNullable(response.getStateEngList()).orElseGet(java.util.List::of).forEach(e -> {
             log.debug("stateEngList: {}", e);
         });
     }

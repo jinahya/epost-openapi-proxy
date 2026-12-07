@@ -20,7 +20,7 @@ class GetLandAddressSearch_SpringBootIT
                 Stream.of(
                         LandAddressEngSearchListRequest.of(
                                 null,
-                                "Jeollanam-do",
+                                "Jeonnam-Gwangju",
                                 "Naju-si",
                                 "D",
                                 "Daeho-dong",

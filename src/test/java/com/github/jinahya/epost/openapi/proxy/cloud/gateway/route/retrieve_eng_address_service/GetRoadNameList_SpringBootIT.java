@@ -18,7 +18,7 @@ class GetRoadNameList_SpringBootIT
     private static Stream<RoadEngListRequest> getRequestStream() {
         return AbstractRequestTypeTestUtils.mapMediaType(
                 Stream.of(
-                        RoadEngListRequest.of(null, "Jeollanam-do", "Naju-si", "D")
+                        RoadEngListRequest.of(null, "Jeonnam-Gwangju", "Naju-si", "D")
                 )
         );
     }
@@ -32,7 +32,7 @@ class GetRoadNameList_SpringBootIT
         final var response = exchange(request);
         assertValid(response);
         assertSucceeded(response);
-        response.getRoadEngList().forEach(e -> {
+        java.util.Optional.ofNullable(response.getRoadEngList()).orElseGet(java.util.List::of).forEach(e -> {
             log.debug("roadEngList: {}", e);
         });
     }

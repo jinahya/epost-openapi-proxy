@@ -51,6 +51,7 @@ public class LandAddressEngSearchListResponse
         // -------------------------------------------------------------------------------------------------------------
         @JsonIgnore
         @EqualsAndHashCode.Exclude
+        @ToString.Exclude
         private transient LandAddressEngSearchListResponse parent;
 
         @NotBlank

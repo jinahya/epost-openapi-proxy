@@ -81,15 +81,15 @@ public class AreaCodeInfoRequest
         // -------------------------------------------------------------------------------------------------------------
 
         /**
-         * Finds the constant whose {@link #value() value} property matches specified value.
+         * Finds the constant whose {@link #text() value} property matches specified value.
          *
-         * @param value the value of {@link #value() value} property to match.
-         * @return the constant whose {@link #value() value} property matches {@code value}.
+         * @param value the value of {@link #text() value} property to match.
+         * @return the constant whose {@link #text() value} property matches {@code value}.
          */
         public static DwldSe valueOfValue(final String value) {
             Objects.requireNonNull(value, "value is null");
             for (final DwldSe v : values()) {
-                if (Objects.equals(v.value(), value)) {
+                if (Objects.equals(v.text(), value)) {
                     return v;
                 }
             }
@@ -97,8 +97,8 @@ public class AreaCodeInfoRequest
         }
 
         // ------------------------------------------------------------------------------------------------ CONSTRUCTORS
-        DwldSe(final String value) {
-            this.value = Objects.requireNonNull(value, "value is null");
+        DwldSe(final String text) {
+            this.text = Objects.requireNonNull(text, "text is null");
         }
 
         // ------------------------------------------------------------------------------------------------------- value
@@ -109,16 +109,35 @@ public class AreaCodeInfoRequest
          * @return the {@code value} of this constant.
          */
         @JsonValue
-        public String value() {
-            return value;
+        public String text() {
+            return text;
         }
 
         // -------------------------------------------------------------------------------------------------------------
-        private final String value;
+        private final String text;
     }
 
     // ------------------------------------------------------------------------------------------ STATIC_FACTORY_METHODS
-    public static AreaCodeInfoRequest of(final String dwldSe) {
+
+//    /**
+//     * Creates a new instance with specified {@value #PROPERTY_DWLD_SE} property value.
+//     *
+//     * @param dwldSe the value for the {@value #PROPERTY_DWLD_SE} property.
+//     * @return a new instance with {@code dwldSe}.
+//     */
+//    public static AreaCodeInfoRequest of(final String dwldSe) {
+//        return of(AreaCodeInfoRequest::new)
+//                .dwldSe(dwldSe);
+//    }
+
+    /**
+     * Creates a new instance with specified {@value #PROPERTY_DWLD_SE} property value.
+     *
+     * @param dwldSe the value for the {@value #PROPERTY_DWLD_SE} property.
+     * @return a new instance with {@code dwldSe}.
+     */
+    public static AreaCodeInfoRequest of(final DwldSe dwldSe) {
+        Objects.requireNonNull(dwldSe, "dwldSe is null");
         return of(AreaCodeInfoRequest::new)
                 .dwldSe(dwldSe);
     }
@@ -126,7 +145,7 @@ public class AreaCodeInfoRequest
     // -----------------------------------------------------------------------------------------------------------------
     private static final BiConsumer<? super AreaCodeInfoRequest, ? super UriBuilder> URI_BUILDER = (s, b) -> {
         b.path(_DownloadAreaCodeServiceConstants.REQUEST_URI_GET_AREA_CODE_INFO)
-                .queryParam(_DownloadAreaCodeServiceConstants.PARAM_NAME_DWLDSE, s.getDwldSe())
+                .queryParam(_DownloadAreaCodeServiceConstants.PARAM_NAME_DWLD_SE, s.getDwldSe().text())
         ;
     };
 
@@ -145,19 +164,29 @@ public class AreaCodeInfoRequest
 
     // ---------------------------------------------------------------------------------------------------------- dwldSe
 
+//    /**
+//     * Replaces current value of {@value #PROPERTY_DWLD_SE} property with specified value, and returns this instance.
+//     *
+//     * @param dwldSe new value for the {@value #PROPERTY_DWLD_SE} property.
+//     * @return this instance.
+//     */
+//    public AreaCodeInfoRequest dwldSe(final String dwldSe) {
+//        setDwldSe(dwldSe);
+//        return this;
+//    }
+
     /**
      * Replaces current value of {@value #PROPERTY_DWLD_SE} property with specified value, and returns this instance.
      *
      * @param dwldSe new value for the {@value #PROPERTY_DWLD_SE} property.
      * @return this instance.
      */
-    public AreaCodeInfoRequest dwldSe(final String dwldSe) {
+    public AreaCodeInfoRequest dwldSe(final DwldSe dwldSe) {
         setDwldSe(dwldSe);
         return this;
     }
 
     // -----------------------------------------------------------------------------------------------------------------
     @NotNull
-    // TODO: Use the enum!
-    private String dwldSe;
+    private DwldSe dwldSe;
 }

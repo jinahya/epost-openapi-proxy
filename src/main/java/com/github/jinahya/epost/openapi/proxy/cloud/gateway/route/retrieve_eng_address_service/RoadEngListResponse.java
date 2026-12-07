@@ -58,6 +58,7 @@ public class RoadEngListResponse
         // -------------------------------------------------------------------------------------------------------------
         @JsonIgnore
         @EqualsAndHashCode.Exclude
+        @ToString.Exclude
         private transient RoadEngListResponse parent;
 
         @NotBlank

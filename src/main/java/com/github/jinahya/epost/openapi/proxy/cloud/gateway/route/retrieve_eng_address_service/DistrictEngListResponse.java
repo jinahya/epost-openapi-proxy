@@ -58,6 +58,7 @@ public class DistrictEngListResponse
         // -------------------------------------------------------------------------------------------------------------
         @JsonIgnore
         @EqualsAndHashCode.Exclude
+        @ToString.Exclude
         private transient DistrictEngListResponse parent;
 
         @NotBlank

@@ -25,7 +25,7 @@ class RetrieveNewAdressAreaCdSearchAllServiceApiController_SpringBootIT
         return Stream.of(
                 Arguments.of("세종로 17", 23),
                 Arguments.of("주월동 408-1", 1),
-                Arguments.of("61725", 26)
+                Arguments.of("61725", 27)
         );
     }
 

@@ -17,6 +17,7 @@ import org.springframework.mock.web.server.MockServerWebExchange;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
+import reactor.test.StepVerifier;
 
 import static com.github.jinahya.epost.openapi.proxy.web.bind.download_area_code_service._DownloadAreaCodeServiceApiConstants.REQUEST_URI_AREA_CODE_INFO;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.download_area_code_service._DownloadAreaCodeServiceApiConstants.REQUEST_URI_DWLD_SE;
@@ -27,6 +28,7 @@ import static org.mockito.Mockito.when;
  * Tests {@link DownloadAreaCodeServiceApiController}.
  *
  * @author Jin Kwon &lt;onacit_at_gmail.com&gt;
+ * @see DownloadAreaCodeServiceApiController_SpringBootIT
  */
 @ContextConfiguration(classes = {
         DownloadAreaCodeServiceApiController.class
@@ -43,7 +45,7 @@ class DownloadAreaCodeServiceApiController_SpringBootTest
             final var request = i.getArgument(0, AreaCodeInfoRequest.class);
             final var dwldSe = request.getDwldSe();
             try (final var resource = AreaCodeInfoResponse.class.getResourceAsStream(
-                    "getAreaCodeInfo_response" + dwldSe + ".xml")) {
+                    "getAreaCodeInfo_response" + dwldSe.text() + ".xml")) {
                 final var response = AbstractTypeUtils.unmarshalNoNamespacedInstance(
                         AreaCodeInfoResponse.class, resource);
                 return Mono.just(response.requestInstance(request).get());
@@ -72,12 +74,23 @@ class DownloadAreaCodeServiceApiController_SpringBootTest
         // -------------------------------------------------------------------------------------------------------- then
         result.doOnNext(this::validate)
                 .blockLast();
+
+        final var duration =
+                StepVerifier.create(controllerInstance().readAreaCodeInfo(exchange))
+                        .expectNextMatches(e -> e.getContent().getRequestDwldSe() == AreaCodeInfoRequest.DwldSe._1)
+                        .expectNextMatches(e -> e.getContent().getRequestDwldSe() == AreaCodeInfoRequest.DwldSe._2)
+                        .expectNextMatches(e -> e.getContent().getRequestDwldSe() == AreaCodeInfoRequest.DwldSe._3)
+                        .expectNextMatches(e -> e.getContent().getRequestDwldSe() == AreaCodeInfoRequest.DwldSe._4)
+                        .expectComplete()
+                        .verify();
     }
 
     // -----------------------------------------------------------------------------------------------------------------
 
     /**
-     * Tests {@link DownloadAreaCodeServiceApiController#readAreaCodeInfo(ServerWebExchange, String)} method.
+     * Tests
+     * {@link DownloadAreaCodeServiceApiController#readAreaCodeInfo(ServerWebExchange, AreaCodeInfoRequest.DwldSe)}
+     * method.
      *
      * @param dwldSe the value for {@code dwldSe} parameter.
      */
@@ -88,15 +101,20 @@ class DownloadAreaCodeServiceApiController_SpringBootTest
         // ------------------------------------------------------------------------------------------------------- given
         final var exchange = MockServerWebExchange.from(
                 MockServerHttpRequest
-                        .get(REQUEST_URI_DWLD_SE, dwldSe.value())
+                        .get(REQUEST_URI_DWLD_SE, dwldSe.text())
                         .build()
         );
         // -------------------------------------------------------------------------------------------------------- when
         final var result = controllerInstance()
-                .readAreaCodeInfo(exchange, dwldSe.value())
+                .readAreaCodeInfo(exchange, dwldSe)
                 .switchIfEmpty(Mono.error(new RuntimeException("empty")));
         // -------------------------------------------------------------------------------------------------------- then
         result.doOnNext(this::validate)
                 .block();
+
+        final var duration = StepVerifier.create(controllerInstance().readAreaCodeInfo(exchange, dwldSe))
+                .expectNextMatches(e -> e.getContent().getRequestDwldSe() == dwldSe)
+                .expectComplete()
+                .verify();
     }
 }

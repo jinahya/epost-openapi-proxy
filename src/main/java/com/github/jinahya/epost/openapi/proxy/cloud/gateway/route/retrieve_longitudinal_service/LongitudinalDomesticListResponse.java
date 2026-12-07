@@ -1,5 +1,7 @@
 package com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_longitudinal_service;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractPairedResponseType;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractType;
@@ -13,7 +15,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-import org.springframework.lang.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.Serial;
 import java.time.LocalDate;
@@ -38,7 +40,7 @@ public class LongitudinalDomesticListResponse
     static final String ROOT_NAME = "LongitudinalDomesticListResponse";
 
     // -----------------------------------------------------------------------------------------------------------------
-    private static final String NAME_STATE_ENG_LIST = "longitudinalDomesticList";
+    private static final String NAME_LONGITUDINAL_DOMESTIC_LIST = "longitudinalDomesticList";
 
     @Setter
     @Getter
@@ -52,7 +54,7 @@ public class LongitudinalDomesticListResponse
         private static final long serialVersionUID = 2060283902665793118L;
 
         // ---------------------------------------------------------------------------------------------------- dlvyDate
-        public static final DateTimeFormatter DLVY_DATE_FORMATTER = DateTimeFormatter.ofPattern("uuuu.MM.dd");
+        public static final DateTimeFormatter DLVY_DATE_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE; // e.g. 2017-09-12
 
         // ---------------------------------------------------------------------------------------------------- dlvyTime
         public static final DateTimeFormatter DLVY_TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
@@ -72,7 +74,7 @@ public class LongitudinalDomesticListResponse
         @XmlTransient
         public LocalDate getDlvyDateAsLocalDate() {
             return Optional.ofNullable(getDlvyDate())
-                    .map(v -> java.time.LocalDate.parse(v, DLVY_DATE_FORMATTER))
+                    .map(v -> java.time.LocalDate.parse(v.replace('.', '-'), DLVY_DATE_FORMATTER)) // spec table says yyyy.mm.dd
                     .orElse(null);
         }
 
@@ -153,6 +155,7 @@ public class LongitudinalDomesticListResponse
         // -------------------------------------------------------------------------------------------------------------
         @JsonIgnore
         @EqualsAndHashCode.Exclude
+        @ToString.Exclude
         private transient LongitudinalDomesticListResponse parent;
 
         // -------------------------------------------------------------------------------------------------------------
@@ -180,6 +183,13 @@ public class LongitudinalDomesticListResponse
         super(LongitudinalDomesticListRequest.class);
     }
 
+    // --------------------------------------------------------------------------------------------------- super.wrapped
+    @JsonProperty(ROOT_NAME)
+    @Override
+    public LongitudinalDomesticListResponse getWrapped() {
+        return super.getWrapped();
+    }
+
     // -----------------------------------------------------------------------------------------------------------------
     private String applcntNm;
 
@@ -197,5 +207,8 @@ public class LongitudinalDomesticListResponse
 
     private String dlvySttus;
 
+    @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
+    @JsonProperty(NAME_LONGITUDINAL_DOMESTIC_LIST)
+    @XmlElement(name = NAME_LONGITUDINAL_DOMESTIC_LIST)
     private List<@Valid @NotNull LongitudinalDomesticList> longitudinalDomesticList;
 }

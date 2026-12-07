@@ -32,9 +32,9 @@ public abstract class AbstractAddressType<SELF extends AbstractAddressType<SELF>
     @NotNull
     private String zipNo;
 
-    // 도로명 주소
+    // 지번 주소 (lot-number address)
     private String lnmAdres;
 
-    // 지번 주소
+    // 도로명 주소 (road-name address)
     private String rnAdres;
 }

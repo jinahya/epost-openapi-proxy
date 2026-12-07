@@ -1,7 +1,6 @@
 package com.github.jinahya.epost.openapi.proxy.cloud.gateway.route;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
@@ -224,11 +223,11 @@ public class CmmMsgHeader
     @XmlElement
     private Integer countPerPage;
 
-    @Positive
+    @PositiveOrZero // blank (→ 0) when the search has no results
     @XmlElement
     private Integer totalPage;
 
-    @Positive
+    @PositiveOrZero // blank (→ 0) when the search has no results
     @XmlElement
     private Integer currentPage;
 

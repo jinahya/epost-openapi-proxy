@@ -1,5 +1,8 @@
 package com.github.jinahya.epost.openapi.proxy.web.reactive.function.client;
 
+import io.netty.channel.ChannelOption;
+import io.netty.handler.timeout.ReadTimeoutHandler;
+import io.netty.handler.timeout.WriteTimeoutHandler;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
@@ -36,10 +39,11 @@ public final class WebClientUtils {
     // -----------------------------------------------------------------------------------------------------------------
     public static WebClient.ResponseSpec retrieve(final String url) {
         final var httpClient = HttpClient.create()
-//                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, CONNECT_TIMEOUT_MILLIS)
+                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, CONNECT_TIMEOUT_MILLIS)
                 .doOnConnected(c -> {
-//                    c.addHandlerFirst(new WriteTimeoutHandler(WRITE_TIMEOUT_TIMEOUT, WRITE_TIMEOUT_UNIT));
-//                    c.addHandlerFirst(new ReadTimeoutHandler(READ_TIMEOUT_TIMEOUT, READ_TIMEOUT_UNIT));
+                    // idle timeouts (between reads/writes), not limits on the whole (possibly large) download
+                    c.addHandlerLast(new WriteTimeoutHandler(WRITE_TIMEOUT_TIMEOUT, WRITE_TIMEOUT_UNIT));
+                    c.addHandlerLast(new ReadTimeoutHandler(READ_TIMEOUT_TIMEOUT, READ_TIMEOUT_UNIT));
                 })
                 .followRedirect(true);
         final var clientConnector = new ReactorClientHttpConnector(httpClient);

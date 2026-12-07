@@ -6,6 +6,8 @@ import nl.jqno.equalsverifier.api.SingleTypeEqualsVerifierApi;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.util.stream.Stream;
 
 class LongitudinalDomesticListResponseTest
@@ -38,5 +40,10 @@ class LongitudinalDomesticListResponseTest
                 r -> AbstractTypeUtils.unmarshalNoNamespacedInstance(LongitudinalDomesticListResponse.class, r)
         );
         verifyValid(unmarshalled);
+        // dlvyDate is yyyy-MM-dd in real responses (the spec's table says yyyy.mm.dd)
+        assertThat(unmarshalled.getLongitudinalDomesticList()).isNotEmpty().allSatisfy(e -> {
+            assertThat(e.getDlvyDateAsLocalDate()).isNotNull();
+            assertThat(e.getDlvyDateTime()).isNotNull();
+        });
     }
 }

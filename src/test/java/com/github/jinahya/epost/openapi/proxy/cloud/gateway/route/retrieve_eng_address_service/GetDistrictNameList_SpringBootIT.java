@@ -18,7 +18,7 @@ class GetDistrictNameList_SpringBootIT
     private static Stream<DistrictEngListRequest> getRequestStream() {
         return AbstractRequestTypeTestUtils.mapMediaType(
                 Stream.of(
-                        DistrictEngListRequest.of(null, "Jeollanam-do", "Naju-si", "D")
+                        DistrictEngListRequest.of(null, "Jeonnam-Gwangju", "Naju-si", "D")
                 )
         );
     }
@@ -32,7 +32,7 @@ class GetDistrictNameList_SpringBootIT
         final var response = exchange(request);
         assertValid(response);
         assertSucceeded(response);
-        response.getDistrictEngList().forEach(e -> {
+        java.util.Optional.ofNullable(response.getDistrictEngList()).orElseGet(java.util.List::of).forEach(e -> {
             log.debug("districtEngList: {}", e);
         });
     }

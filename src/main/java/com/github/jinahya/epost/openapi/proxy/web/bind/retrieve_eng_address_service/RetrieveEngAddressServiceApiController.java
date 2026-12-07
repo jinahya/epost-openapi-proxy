@@ -1,5 +1,7 @@
 package com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service;
 
+import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.LandAddressEngSearchListResponse;
+import com.github.jinahya.epost.openapi.proxy.web.bind._Pagination;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.PageInfo;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.CityEngListRequest;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.CityEngListResponse;
@@ -18,7 +20,6 @@ import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_a
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.StateEngListRequest;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.StateEngListResponse;
 import com.github.jinahya.epost.openapi.proxy.web.bind._ApiController;
-import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -40,10 +41,9 @@ import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.Objects;
 import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.concurrent.atomic.LongAdder;
 import java.util.function.Predicate;
 
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.PATH_NAME_CITY_NAME;
@@ -53,12 +53,14 @@ import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_addre
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REL_ADDRESSES;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REL_CITIES;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REL_CITY;
+import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REL_DISTRICT;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REL_DISTRICTS;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REL_ROAD;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REL_ROADS;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REL_STATE;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REQUEST_URI_CITIES;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REQUEST_URI_CITY;
+import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REQUEST_URI_DISTRICT;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REQUEST_URI_DISTRICTS;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REQUEST_URI_DISTRICT_ADDRESSES;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REQUEST_URI_ROAD;
@@ -67,7 +69,7 @@ import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_addre
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REQUEST_URI_STATE;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REQUEST_URI_STATES;
 
-@Hidden
+//@Hidden
 @Tag(name = _RetrieveEngAddressServiceApiConstants.TAG)
 @Validated
 @RestController
@@ -85,7 +87,7 @@ class RetrieveEngAddressServiceApiController
     private Flux<StateEngListResponse.StateEngList> statePublisher(
             final Predicate<? super StateEngListResponse.StateEngList> filter) {
         return service().exchange(new StateEngListRequest())
-                .flatMapMany(r -> Flux.fromIterable(r.getStateEngList()))
+                .flatMapMany(r -> Flux.fromIterable(Objects.requireNonNullElse(r.getStateEngList(), List.of())))
                 .filter(filter)
                 ;
     }
@@ -115,7 +117,8 @@ class RetrieveEngAddressServiceApiController
     @GetMapping(
             path = REQUEST_URI_STATES,
             produces = {
-                    MediaType.APPLICATION_NDJSON_VALUE
+                    MediaType.APPLICATION_NDJSON_VALUE,
+                    MediaTypes.HAL_JSON_VALUE
             }
     )
     Flux<EntityModel<StateEngListResponse.StateEngList>> readStates(final ServerWebExchange exchange) {
@@ -186,7 +189,7 @@ class RetrieveEngAddressServiceApiController
     private Flux<CityEngListResponse.CityEngList> cityPublisher(
             final String statEngName, final Predicate<? super CityEngListResponse.CityEngList> filter) {
         return service().exchange(CityEngListRequest.of(null, statEngName))
-                .flatMapMany(r -> Flux.fromIterable(r.getCityEngList()))
+                .flatMapMany(r -> Flux.fromIterable(Objects.requireNonNullElse(r.getCityEngList(), List.of())))
                 .filter(filter)
                 ;
     }
@@ -195,7 +198,8 @@ class RetrieveEngAddressServiceApiController
     @GetMapping(
             path = REQUEST_URI_CITIES,
             produces = {
-                    MediaType.APPLICATION_NDJSON_VALUE
+                    MediaType.APPLICATION_NDJSON_VALUE,
+                    MediaTypes.HAL_JSON_VALUE
             }
     )
     Flux<EntityModel<CityEngListResponse.CityEngList>> readCities(
@@ -239,11 +243,11 @@ class RetrieveEngAddressServiceApiController
             final Predicate<? super DistrictEngFirstNameListResponse.DistrictEngFirstNameList> filter1,
             final Predicate<? super DistrictEngListResponse.DistrictEngList> filter2) {
         return service().exchange(DistrictEngFirstNameListRequest.of(null, stateName, cityName))
-                .flatMapMany(r -> Flux.fromIterable(r.getDistrictEngFirstNameList()))
+                .flatMapMany(r -> Flux.fromIterable(Objects.requireNonNullElse(r.getDistrictEngFirstNameList(), List.of())))
                 .filter(filter1)
                 .map(e -> DistrictEngListRequest.of(null, stateName, cityName, e.getDistrictEngFirstName()))
                 .flatMapSequential(r -> service().exchange(r), 5)
-                .flatMap(r -> Flux.fromIterable(r.getDistrictEngList()))
+                .flatMap(r -> Flux.fromIterable(Objects.requireNonNullElse(r.getDistrictEngList(), List.of())))
                 .filter(filter2);
     }
 
@@ -282,7 +286,8 @@ class RetrieveEngAddressServiceApiController
     @GetMapping(
             path = _RetrieveEngAddressServiceApiConstants.REQUEST_URI_DISTRICTS,
             produces = {
-                    MediaType.APPLICATION_NDJSON_VALUE
+                    MediaType.APPLICATION_NDJSON_VALUE,
+                    MediaTypes.HAL_JSON_VALUE
             }
     )
     Flux<EntityModel<DistrictEngListResponse.DistrictEngList>> readDistricts(
@@ -325,65 +330,39 @@ class RetrieveEngAddressServiceApiController
     private Flux<LandAddressEngSearchList> districtAddressPublisher(
             final String stateName, final String cityName, final String districtName,
             final Predicate<? super LandAddressEngSearchList> filter) {
-        final var total = new AtomicReference<Integer>();
-        final var count = new LongAdder();
-        return Mono.just(LandAddressEngSearchListRequest.of(
-                        null,
-                        stateName,
-                        cityName,
-                        null,
-                        districtName,
-                        null,
-                        32,
-                        1
-                ))
-                .expand(r -> Mono.just(r.forNextPage()))
-                .flatMapSequential(r -> service().exchange(r), 5, 1)
-                .switchOnFirst((s, f) -> {
-                    if (s.hasValue()) {
-                        final var cmmMsgHeader = s.get().getCmmMsgHeader();
-                        total.compareAndSet(null, cmmMsgHeader.getTotalCount());
-                    }
-                    return f;
-                })
-                .flatMap(r -> Flux.fromIterable(r.getLandAddressEngSearchList()))
-                .filter(filter)
-                .handle((e, s) -> {
-                    count.increment();
-                    final var t = total.get();
-                    final var c = count.sum();
-                    if (t == null || c <= t) {
-                        s.next(e);
-                    } else {
-                        s.complete();
-                    }
-                })
-                ;
+        return _Pagination.paginate(
+                        p -> LandAddressEngSearchListRequest.of(
+                                null, stateName, cityName, null, districtName, null, _Pagination.COUNT_PER_PAGE, p),
+                        r -> service().exchange(r),
+                        LandAddressEngSearchListResponse::getLandAddressEngSearchList
+                )
+                .filter(filter);
     }
 
-    private Iterable<Link> links(final String stateName, final String cityName, final String roadName,
+    private Iterable<Link> links(final String stateName, final String cityName, final String districtName,
                                  final LandAddressEngSearchList content) {
         return List.of(
                 Link.of(
-                        UriComponentsBuilder.fromPath(REQUEST_URI_ROAD)
-                                .build(stateName, cityName, roadName)
+                        UriComponentsBuilder.fromPath(REQUEST_URI_DISTRICT)
+                                .build(stateName, cityName, districtName)
                                 .toString(),
-                        REL_ROAD
+                        REL_DISTRICT
                 )
         );
     }
 
     private EntityModel<LandAddressEngSearchList> model(
-            final String stateName, final String cityName, final String roadName,
+            final String stateName, final String cityName, final String districtName,
             final LandAddressEngSearchList content) {
-        return EntityModel.of(content, links(stateName, cityName, roadName, content));
+        return EntityModel.of(content, links(stateName, cityName, districtName, content));
     }
 
     @Operation(summary = "Reads district addresses.", description = "Reads all addresses in specified district.")
     @GetMapping(
             path = REQUEST_URI_DISTRICT_ADDRESSES,
             produces = {
-                    MediaType.APPLICATION_NDJSON_VALUE
+                    MediaType.APPLICATION_NDJSON_VALUE,
+                    MediaTypes.HAL_JSON_VALUE
             }
     )
     Flux<EntityModel<LandAddressEngSearchList>> readDistrictAddresses(
@@ -406,11 +385,11 @@ class RetrieveEngAddressServiceApiController
             final Predicate<? super RoadEngFirstNameListResponse.RoadEngFirstNameList> filter1,
             final Predicate<? super RoadEngListResponse.RoadEngList> filter2) {
         return service().exchange(RoadEngFirstNameListRequest.of(null, stateName, cityName))
-                .flatMapMany(r -> Flux.fromIterable(r.getRoadEngFirstNameList()))
+                .flatMapMany(r -> Flux.fromIterable(Objects.requireNonNullElse(r.getRoadEngFirstNameList(), List.of())))
                 .filter(filter1)
                 .map(e -> RoadEngListRequest.of(null, stateName, cityName, e.getRoadEngFirstName()))
                 .flatMapSequential(r -> service().exchange(r), 5)
-                .flatMap(r -> Flux.fromIterable(r.getRoadEngList()))
+                .flatMap(r -> Flux.fromIterable(Objects.requireNonNullElse(r.getRoadEngList(), List.of())))
                 .filter(filter2)
                 ;
     }
@@ -447,7 +426,8 @@ class RetrieveEngAddressServiceApiController
     @GetMapping(
             path = REQUEST_URI_ROADS,
             produces = {
-                    MediaType.APPLICATION_NDJSON_VALUE
+                    MediaType.APPLICATION_NDJSON_VALUE,
+                    MediaTypes.HAL_JSON_VALUE
             }
     )
     Flux<EntityModel<RoadEngListResponse.RoadEngList>> readRoads(
@@ -491,40 +471,14 @@ class RetrieveEngAddressServiceApiController
     private Flux<RoadAddressEngSearchListResponse.RoadAddressEngSearchList> roadAddressPublisher(
             final String stateName, final String cityName, final String roadName,
             final Predicate<? super RoadAddressEngSearchListResponse.RoadAddressEngSearchList> filter) {
-        final var total = new AtomicReference<Integer>();
-        final var count = new LongAdder();
-        return Mono.just(RoadAddressEngSearchListRequest.of(
-                        null,
-                        stateName,
-                        cityName,
-                        null,
-                        roadName,
-                        null,
-                        new PageInfo(32, 1)
-                ))
-                .expand(r -> Mono.just(r.forNextPage()))
-                .flatMapSequential(
+        return _Pagination.paginate(
+                        p -> RoadAddressEngSearchListRequest.of(
+                                null, stateName, cityName, null, roadName, null,
+                                new PageInfo(_Pagination.COUNT_PER_PAGE, p)),
                         r -> service().exchange(r),
-                        5,
-                        1
+                        RoadAddressEngSearchListResponse::getRoadAddressEngSearchList
                 )
-                .switchOnFirst((s, f) -> {
-                    final var cmmMsgHeader = s.get().getCmmMsgHeader();
-                    total.compareAndSet(null, cmmMsgHeader.getTotalCount());
-                    return f;
-                })
-                .flatMap(r -> Flux.fromIterable(r.getRoadAddressEngSearchList()))
-                .filter(filter)
-                .<RoadAddressEngSearchListResponse.RoadAddressEngSearchList>handle((e, s) -> {
-                    count.increment();
-                    final var t = total.get();
-                    final var c = count.sum();
-                    if (t == null || c <= t) {
-                        s.next(e);
-                    } else {
-                        s.complete();
-                    }
-                });
+                .filter(filter);
     }
 
     private Iterable<Link> links(
@@ -549,7 +503,8 @@ class RetrieveEngAddressServiceApiController
     @GetMapping(
             path = REQUEST_URI_ROAD_ADDRESSES,
             produces = {
-                    MediaType.APPLICATION_NDJSON_VALUE
+                    MediaType.APPLICATION_NDJSON_VALUE,
+                    MediaTypes.HAL_JSON_VALUE
             }
     )
     Flux<EntityModel<RoadAddressEngSearchListResponse.RoadAddressEngSearchList>> readRoadAddresses(

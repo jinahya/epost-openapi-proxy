@@ -21,7 +21,7 @@ class GetRoadAddressSearch_SpringBootIT
                 Stream.of(
                         RoadAddressEngSearchListRequest.of(
                                 null,
-                                "Jeollanam-do",
+                                "Jeonnam-Gwangju",
                                 "Naju-si",
                                 "D",
                                 "Daeho-gil",

@@ -53,6 +53,7 @@ public class DistrictEngFirstNameListResponse
         // -------------------------------------------------------------------------------------------------------------
         @JsonIgnore
         @EqualsAndHashCode.Exclude
+        @ToString.Exclude
         private transient DistrictEngFirstNameListResponse parent;
 
         @Size(max = 1)

@@ -13,6 +13,9 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.UriBuilder;
 import reactor.core.publisher.Mono;
 
+import java.io.IOException;
+import java.io.InvalidObjectException;
+import java.io.ObjectInputStream;
 import java.io.Serial;
 import java.net.URI;
 import java.util.Objects;
@@ -82,11 +85,13 @@ public abstract class AbstractRequestType<SELF extends AbstractRequestType<SELF>
                     return b.build();
                 })
                 .headers(headersConfigurer)
-                .exchangeToMono(r -> r.bodyToMono(responseType).map(AbstractResponseType::get))
+                .exchangeToMono(r -> r.statusCode().is2xxSuccessful()
+                                      ? r.bodyToMono(responseType).map(AbstractResponseType::get)
+                                      : r.createError())
                 .handle((r, s) -> {
                     final var cmmMsgHeader = r.getCmmMsgHeader();
                     if (cmmMsgHeader == null || !cmmMsgHeader.isSucceeded()) {
-                        s.error(new RuntimeException("unsuccessful result: " + r));
+                        s.error(new UpstreamResponseException(r));
                     } else {
                         s.next(r);
                     }
@@ -182,17 +187,37 @@ public abstract class AbstractRequestType<SELF extends AbstractRequestType<SELF>
     @JsonIgnore
     @XmlTransient
     @EqualsAndHashCode.Exclude
-    private BiConsumer<? super SELF, ? super UriBuilder> uriConfigurer = (s, b) -> {
+    private transient BiConsumer<? super SELF, ? super UriBuilder> uriConfigurer = (s, b) -> {
         b.queryParamIfPresent(
-                        _RouteConstants.PARAM_SERVICE_KEY,
-                        Optional.ofNullable(s.getServiceKey())
-                )
-                .build();
+                _RouteConstants.PARAM_SERVICE_KEY,
+                Optional.ofNullable(s.getServiceKey())
+        );
     };
 
     @JsonIgnore
     @XmlTransient
     @EqualsAndHashCode.Exclude
-    private Consumer<HttpHeaders> headersConfigurer = httpHeaders -> {
+    private transient Consumer<HttpHeaders> headersConfigurer = httpHeaders -> {
     };
+
+    // ---------------------------------------------------------------------------------------------------- Serializable
+
+    /**
+     * Restores the (non-serializable) configurers, which are not part of the serialized form, from a new instance of
+     * this object's class; a custom {@code headersConfigurer} set on the original object is not restored.
+     */
+    @Serial
+    private void readObject(final ObjectInputStream input) throws IOException, ClassNotFoundException {
+        input.defaultReadObject();
+        try {
+            @SuppressWarnings({"unchecked"})
+            final var fresh = (AbstractRequestType<SELF>) getClass().getDeclaredConstructor().newInstance();
+            uriConfigurer = fresh.uriConfigurer;
+            headersConfigurer = fresh.headersConfigurer;
+        } catch (final ReflectiveOperationException roe) {
+            final var ioe = new InvalidObjectException("failed to restore configurers of " + getClass());
+            ioe.initCause(roe);
+            throw ioe;
+        }
+    }
 }

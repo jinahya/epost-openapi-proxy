@@ -10,7 +10,7 @@ An application for
 proxying [과학기술정보통신부 우정사업본부 APIs](https://www.data.go.kr/tcs/dss/selectDataSetList.do?dType=API&keyword=%EA%B3%BC%ED%95%99%EA%B8%B0%EC%88%A0%EC%A0%95%EB%B3%B4%ED%86%B5%EC%8B%A0%EB%B6%80+%EC%9A%B0%EC%A0%95%EC%82%AC%EC%97%85%EB%B3%B8%EB%B6%80&operator=AND&detailKeyword=&publicDataPk=&recmSe=N&detailText=&relatedKeyword=&commaNotInData=&commaAndData=&commaOrData=&must_not=&tabId=&dataSetCoreTf=&coreDataNm=&sort=&relRadio=&orgFullName=&orgFilter=&org=&orgSearch=&currentPage=1&perPage=10&brm=&instt=&svcType=&kwrdArray=&extsn=&coreDataNmArray=&pblonsipScopeCode=)
 using [Spring Cloud Gateway](https://spring.io/projects/spring-cloud-gateway).
 
-기본적으로 [공공데이터포털] 에서 발급받은 `인증키`(`serviceKey`) 를 아용하여 `openapi.epost.go.kr` 를 호출하는 방법은 아래와 같다.
+기본적으로 [공공데이터포털] 에서 발급받은 `인증키`(`serviceKey`) 를 이용하여 `openapi.epost.go.kr` 를 호출하는 방법은 아래와 같다.
 
 ```mermaid
 %%{init: {
@@ -69,32 +69,28 @@ sequenceDiagram
 |-----------------|----------------------|--------------------------------------------------|-------|
 | [우편번호 다운로드 서비스] | 우편번호 DB 다운로드 서비스     | `download_area_code_service`                     |       |      
 | [영문우편번호조회서비스]   | 영문 우편번호 조회 서비스       | `retrieve_eng_address_service`                   |       |      
-| [지번주소조회 서비스]    | 지번주소 5자리 우편번호 조회 서비스 | `retrieve_lot_number_adress_area_cd_service`     |       |      
+| [지번주소조회 서비스]    | 지번주소 5자리 우편번호 조회 서비스 | `retrieve_lot_number_adress_area_cd_service`     | `brtcCd`/`signguCd`/`emdCd` 는 한글명 (예: `서울`/`종로구`/`가회동`) |      
 | [우편번호 정보조회]     | 통합검색 5자리 우편번호 조회서비스  | `retrieve_new_adress_area_cd_search_all_service` |       |      
 | [도로명주소조회서비스]    | 새주소 5자리 우편번호 조회서비스   | `retrieve_new_adress_area_cd_service`            |       |
+| [국내우편물 종적 조회 서비스] | 국내우편물 배송조회 서비스 | `retrieve_longitudinal_service`                  | 등기번호(`rgist`)로 조회 |
+
+### Configuration
+
+* 모든 route 는 `epost-openapi-proxy-routes.yaml` 에 정의되어 있고, `application-epost-openapi-proxy-development.yaml` 과
+  `application-epost-openapi-proxy-production.yaml` 이 이를 import 한다.
+* wire logging (`wiretap`) 은 development 에서만 켜진다. 테스트용 logback 설정은 로그에서 `serviceKey` 값을 `****` 로 가린다.
+* `openapi.epost.go.kr` 는 HTTP 만 지원한다 (HTTPS 불가).
 
 ## How to build
 
 ### JDK / JRE
 
-최신의 LTS(`21`) 가 필요하다.
-
-```xml
-<!-- pom.xml://properties -->
-<properties>
-  <maven.compiler.source>21</maven.compiler.source>
-  <maven.compiler.target>${maven.compiler.source}</maven.compiler.target>
-  <maven.compiler.release>${maven.compiler.target}</maven.compiler.release>
-  <maven.compiler.testSource>${maven.compiler.source}</maven.compiler.testSource>
-  <maven.compiler.testTarget>${maven.compiler.testSource}</maven.compiler.testTarget>
-  <maven.compiler.testRelease>${maven.compiler.testTarget}</maven.compiler.testRelease>
-</properties>
-```
+최신의 LTS(`25`) 가 필요하다. (Spring Boot 4.2, Spring Cloud 2026.0)
 
 ### How to test
 
 ```commandline
-$ mvn clean test
+$ ./mvnw clean test
 ```
 
 ### How to verify
@@ -102,25 +98,25 @@ $ mvn clean test
 발급받은 `인증키` 를 `SERVICE_KEY` 라는 이름의 환경 변수에 저장한다.
 
 ```commandline
-$ SERVICE_KEY=<your-own-URL-DECODED-service-key> mvn -Pfailsafe clean verify
+$ SERVICE_KEY=<your-own-URL-DECODED-service-key> ./mvnw -Pfailsafe clean verify
 ```
 
 e.g.
 
 ```commandline
-$ SERVICE_KEY='...==' mvn -Pfailsafe clean verify
+$ SERVICE_KEY='...==' ./mvnw -Pfailsafe clean verify
 ```
 
 ---
 
 ## How to run
 
-(본 모듈은 `@SpringBootApplication` 으로 annotate 된 class 를 (`main`이 아닌) `test` 모듈에 포함하고 있다.
+본 모듈은 `@SpringBootApplication` 으로 annotate 된 class 를 (`main`이 아닌) `test` 모듈에 포함하고 있다.
 
 아래와 같이 실행한 후 [Swagger UI](http://localhost:8080/swagger-ui.html) 를 열어서 확인한다.
 
 ```commandline
-$ SERVICE_KEY='...==' mvn spring-boot:test-run
+$ SERVICE_KEY='...==' ./mvnw spring-boot:test-run
 ```
 
 ---
@@ -143,15 +139,11 @@ See [epost-openapi-proxy-sample-application](https://github.com/onacit/epost-ope
 * [spring-cloud/spring-cloud-gateway](https://github.com/spring-cloud/spring-cloud-gateway)
     * [Double encoded URLs](https://github.com/spring-cloud/spring-cloud-gateway/issues/2065) (issues/2065)
     * [Route Configuration Not Merging from Imported YAML Files](https://github.com/spring-cloud/spring-cloud-gateway/issues/3098)
-    * [#3466 AddRequestParameter double encodes parameter value](https://github.com/spring-cloud/spring-cloud-gateway/issues/3466)
-    * [#3474 Forwarding route produces error at the first request](https://github.com/spring-cloud/spring-cloud-gateway/issues/3474)
-* [tdf/odftoolkit](https://github.com/tdf/odftoolkit)
-
-### [ODFDOM - The OpenDocument API](https://odftoolkit.org/odfdom/index.html)
-
-### [langintro.com](https://langintro.com/)
-
-* [Creating Spreadsheet Documents Using ODFDOM](https://langintro.com/odfdom_tutorials/create_ods.html)
+    * [#3466 AddRequestParameter double encodes parameter value](https://github.com/spring-cloud/spring-cloud-gateway/issues/3466) (still open, but no longer reproducible with Gateway 5.x; `_AddRequestParameterIfNotPresent` remains, as there's no stock _if-not-present_ variant for parameters)
+    * ~~[#3474 Forwarding route produces error at the first request](https://github.com/spring-cloud/spring-cloud-gateway/issues/3474)~~ (no `forward:` routes any more)
+    * [Actuator endpoint with Springdoc circular references #3111](https://github.com/spring-cloud/spring-cloud-gateway/issues/3111)
+* [springdoc/springdoc-openapi](https://github.com/springdoc/springdoc-openapi)
+    * ~~[An unresolvable circular reference with management.endpoint.gateway.enabled=true #2814](https://github.com/springdoc/springdoc-openapi/issues/2814)~~ (`management.endpoint.gateway.enabled` is replaced by `.access`)
 
 ### https://mimetype.io
 
@@ -165,7 +157,7 @@ See [epost-openapi-proxy-sample-application](https://github.com/onacit/epost-ope
 
 * [How to encode the filename parameter of Content-Disposition header in HTTP?](https://stackoverflow.com/q/93551/330457)
 * [HATEOAS: absolute or relative URLs?](https://stackoverflow.com/q/2239405/330457)
-* [Spring Boot Unit Test ignores logging.level](https://stackoverflow.com/a/41639534/330457)
+* ~~[Spring Boot Unit Test ignores logging.level](https://stackoverflow.com/a/41639534/330457)~~ (no `logging.level` used; see `logback-test.xml`)
 
 ### [developers.mozilla.org](https://developer.mozilla.org) ([en_US](https://developer.mozilla.org/en_US/))
 
@@ -185,4 +177,4 @@ See [epost-openapi-proxy-sample-application](https://github.com/onacit/epost-ope
 
 [도로명주소조회서비스]: https://www.data.go.kr/data/15000124/openapi.do
 
-[집배구 구분코드 조회서비스]: https://www.data.go.kr/data/15057018/openapi.do
+[국내우편물 종적 조회 서비스]: https://www.data.go.kr/data/15000390/openapi.do

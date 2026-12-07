@@ -7,9 +7,10 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
-import org.springframework.lang.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.springframework.web.util.UriBuilder;
 
+import java.util.Optional;
 import java.io.Serial;
 import java.util.function.BiConsumer;
 
@@ -39,8 +40,8 @@ public class DistrictEngListRequest
         b.path(_RetrieveEngAddressServiceConstants.REQUEST_URI_GET_DISTRICT_NAME_LIST)
                 .queryParam(_RetrieveEngAddressServiceConstants.PARAM_STATE_ENG_NAME, s.getStateEngName())
                 .queryParam(_RetrieveEngAddressServiceConstants.PARAM_CITY_ENG_NAME, s.getCityEngName())
-                .queryParam(_RetrieveEngAddressServiceConstants.PARAM_DISTRICT_ENG_FIRST_NAME,
-                            s.getDistrictEngFirstName());
+                .queryParamIfPresent(_RetrieveEngAddressServiceConstants.PARAM_DISTRICT_ENG_FIRST_NAME,
+                                     Optional.ofNullable(s.getDistrictEngFirstName()));
     };
 
     // ---------------------------------------------------------------------------------------------------- CONSTRUCTORS
@@ -63,7 +64,6 @@ public class DistrictEngListRequest
     @NotBlank
     private String cityEngName;
 
-    @Size(max = 1)
-    @NotBlank
+    @Size(max = 1) // optional
     private String districtEngFirstName;
 }
