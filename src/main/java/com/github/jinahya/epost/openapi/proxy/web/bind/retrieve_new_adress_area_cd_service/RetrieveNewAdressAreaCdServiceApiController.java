@@ -84,12 +84,17 @@ class RetrieveNewAdressAreaCdServiceApiController
             final ServerWebExchange exchange,
             @Parameter(
                     description = """
-                            The kind of the keyword; `dong` for 동(읍/면)명, `road` for 도로명, `post` for 우편번호. \
-                            The upstream defaults to `road` when omitted."""
+                            The kind of the keyword; `road` for 도로명 (default), `dong` for 동(읍/면)명, `post` for 우편번호."""
             )
-            @RequestParam(value = REQUEST_PARAM_SEARCH_SE, required = false)
+            @RequestParam(value = REQUEST_PARAM_SEARCH_SE, defaultValue = NewAddressListAreaCdRequest.SEARCH_SE_ROAD)
             final NewAddressListAreaCdRequest.SearchSe searchSe,
-            @Parameter(description = "The keyword to search; must not be blank.", example = "세종로 17")
+            @Parameter(
+                    description = """
+                            The keyword to search; must not be blank. With `road`, a road name and a building number \
+                            (e.g. `세종로 17`); with `dong`, a 동 name and a lot number (e.g. `세종로 81-3`); with \
+                            `post`, a postal code (e.g. `12621`).""",
+                    example = "세종로 17"
+            )
             @RequestParam(REQUEST_PARAM_SRCHWRD) @NotBlank final String srchwrd) {
         return _Pagination.paginate(
                         p -> NewAddressListAreaCdRequest.of(null, searchSe, srchwrd, _Pagination.COUNT_PER_PAGE, p),

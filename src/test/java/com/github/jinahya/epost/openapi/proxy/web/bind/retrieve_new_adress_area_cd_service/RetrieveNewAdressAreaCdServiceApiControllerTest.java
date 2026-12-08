@@ -129,13 +129,13 @@ class RetrieveNewAdressAreaCdServiceApiControllerTest {
     }
 
     @Test
-    void search_leavesSearchSeToUpstream_whenOmitted() {
+    void search_defaultsSearchSeToRoad_whenOmitted() {
         givenTwoPages();
         search(b -> b.path(REQUEST_URI_SEARCH).queryParam(REQUEST_PARAM_SRCHWRD, "세종로 17").build())
                 .expectStatus().isOk()
                 .expectBody(String.class).returnResult();
         assertThat(requests()).allSatisfy(r -> {
-            assertThat(r.getSearchSe()).isNull();
+            assertThat(r.getSearchSe()).isSameAs(NewAddressListAreaCdRequest.SearchSe.ROAD);
             assertThat(r.getSrchwrd()).isEqualTo("세종로 17");
         });
     }
