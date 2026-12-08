@@ -53,7 +53,6 @@
     <sonar.organization>jinahya-github</sonar.organization>
     <sonar.projectKey>jinahya_epost-openapi-proxy</sonar.projectKey>
     <sonar.host.url>https://sonarcloud.io</sonar.host.url>
-    <!--    <version.io.swagger.core.v3>2.2.22</version.io.swagger.core.v3>-->
     <version.maven-failsafe>${version.maven-surefire}</version.maven-failsafe>
     <!--    <version.maven-surefire>3.3.1</version.maven-surefire>-->
     <version.maven-surefire>3.6.1</version.maven-surefire>
@@ -144,12 +143,6 @@
       <artifactId>reactor-test</artifactId>
       <scope>test</scope>
     </dependency>
-    <!--    <dependency>-->
-    <!--      <groupId>io.swagger.core.v3</groupId>-->
-    <!--      <artifactId>swagger-annotations-jakarta</artifactId>-->
-    <!--      <version>${version.io.swagger.core.v3}</version>-->
-    <!--      <scope>compile</scope>-->
-    <!--    </dependency>-->
     <dependency>
       <groupId>io.vavr</groupId>
       <artifactId>vavr</artifactId>

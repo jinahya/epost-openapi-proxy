@@ -22,6 +22,8 @@ import com.github.jinahya.epost.openapi.proxy.web.bind._ApiController;
 import com.github.jinahya.epost.openapi.proxy.web.bind._Pagination;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -69,8 +71,12 @@ import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_addre
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REQUEST_URI_STATE;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REQUEST_URI_STATES;
 
-//@Hidden
-@Tag(name = _RetrieveEngAddressServiceApiConstants.TAG)
+@Tag(
+        name = _RetrieveEngAddressServiceApiConstants.TAG,
+        description = """
+                Korean addresses in English; states, cities, districts, roads, and their addresses.
+                Backed by the `retrieveEngAddressService` upstream service."""
+)
 @Validated
 @RestController
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
@@ -81,6 +87,32 @@ import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_addre
 class RetrieveEngAddressServiceApiController
         extends _ApiController<RetrieveEngAddressServiceApiService> {
 
+    // -------------------------------------------------------------------------------------------------------- OPENAPI
+    private static final String DESCRIPTION_STATE_NAME = "The English name of the state (시/도).";
+
+    private static final String EXAMPLE_STATE_NAME = "Jeollanam-do";
+
+    private static final String DESCRIPTION_CITY_NAME = "The English name of the city (시/군/구).";
+
+    private static final String EXAMPLE_CITY_NAME = "Naju-si";
+
+    private static final String DESCRIPTION_DISTRICT_NAME = "The English name of the district (읍/면/동).";
+
+    private static final String EXAMPLE_DISTRICT_NAME = "Daeho-dong";
+
+    private static final String DESCRIPTION_ROAD_NAME = "The English name of the road (도로명).";
+
+    private static final String EXAMPLE_ROAD_NAME = "Daeho-gil";
+
+    private static final String DESCRIPTION_OK_MULTIPLE = """
+            Matching items; streamed, one per line, with `application/x-ndjson`, or as a JSON array with \
+            `application/hal+json`.""";
+
+    private static final String DESCRIPTION_OK_SINGLE = "The matching item.";
+
+    private static final String DESCRIPTION_NOT_FOUND = "No matching item.";
+
+    // -----------------------------------------------------------------------------------------------------------------
     private static <T> Mono<T> firstOrNotFound(final ServerWebExchange exchange, final Flux<T> matches) {
         return matches.next().switchIfEmpty(Mono.defer(() -> {
             exchange.getResponse().setStatusCode(HttpStatus.NOT_FOUND);
@@ -120,7 +152,12 @@ class RetrieveEngAddressServiceApiController
         return EntityModel.of(content, links(content));
     }
 
-    @Operation(summary = "Reads all states.")
+    @Operation(
+            operationId = "readEngStates",
+            summary = "Reads all states.",
+            description = "Reads all states (시/도)."
+    )
+    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_MULTIPLE)
     @GetMapping(
             path = REQUEST_URI_STATES,
             produces = {
@@ -133,7 +170,13 @@ class RetrieveEngAddressServiceApiController
                 .map(this::model);
     }
 
-    @Operation(summary = "Reads a state.")
+    @Operation(
+            operationId = "readEngState",
+            summary = "Reads a state.",
+            description = "Reads the state of specified name."
+    )
+    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_SINGLE)
+    @ApiResponse(responseCode = "404", description = DESCRIPTION_NOT_FOUND, content = @Content)
     @GetMapping(
             path = REQUEST_URI_STATE,
             produces = {
@@ -142,6 +185,7 @@ class RetrieveEngAddressServiceApiController
     )
     Mono<EntityModel<StateEngListResponse.StateEngList>> readState(
             final ServerWebExchange exchange,
+            @Parameter(description = DESCRIPTION_STATE_NAME, example = EXAMPLE_STATE_NAME)
             @PathVariable(PATH_NAME_STATE_NAME) final String stateName) {
         return firstOrNotFound(exchange, statePublisher(s -> stateName.equals(s.getStateEngName())))
                 .map(this::model);
@@ -193,7 +237,12 @@ class RetrieveEngAddressServiceApiController
                 ;
     }
 
-    @Operation(summary = "Reads all cities.", description = "Reads all cities in specified state.")
+    @Operation(
+            operationId = "readEngCities",
+            summary = "Reads all cities.",
+            description = "Reads all cities (시/군/구) in specified state."
+    )
+    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_MULTIPLE)
     @GetMapping(
             path = REQUEST_URI_CITIES,
             produces = {
@@ -203,15 +252,19 @@ class RetrieveEngAddressServiceApiController
     )
     Flux<EntityModel<CityEngListResponse.CityEngList>> readCities(
             final ServerWebExchange exchange,
+            @Parameter(description = DESCRIPTION_STATE_NAME, example = EXAMPLE_STATE_NAME)
             @PathVariable(name = PATH_NAME_STATE_NAME) final String stateName) {
         return cityPublisher(stateName, c -> true)
                 .map(c -> model(stateName, c));
     }
 
     @Operation(
+            operationId = "readEngCity",
             summary = "Reads a city.",
-            description = "Reads a specific city in a specific state."
+            description = "Reads the city of specified name in specified state."
     )
+    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_SINGLE)
+    @ApiResponse(responseCode = "404", description = DESCRIPTION_NOT_FOUND, content = @Content)
     @GetMapping(
             path = REQUEST_URI_CITY,
             produces = {
@@ -220,9 +273,9 @@ class RetrieveEngAddressServiceApiController
     )
     Mono<EntityModel<CityEngListResponse.CityEngList>> readCity(
             final ServerWebExchange exchange,
-            @Parameter(description = "the name of the state")
+            @Parameter(description = DESCRIPTION_STATE_NAME, example = EXAMPLE_STATE_NAME)
             @PathVariable(name = PATH_NAME_STATE_NAME) final String stateName,
-            @Parameter(description = "the name of the city")
+            @Parameter(description = DESCRIPTION_CITY_NAME, example = EXAMPLE_CITY_NAME)
             @PathVariable(name = PATH_NAME_CITY_NAME) final String cityName) {
         return firstOrNotFound(exchange, cityPublisher(stateName, c -> cityName.equals(c.getCityEngName())))
                 .map(c -> model(stateName, c));
@@ -275,6 +328,12 @@ class RetrieveEngAddressServiceApiController
         return EntityModel.of(content, links(stateName, cityName, content));
     }
 
+    @Operation(
+            operationId = "readEngDistricts",
+            summary = "Reads all districts.",
+            description = "Reads all districts (읍/면/동) in specified city."
+    )
+    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_MULTIPLE)
     @GetMapping(
             path = _RetrieveEngAddressServiceApiConstants.REQUEST_URI_DISTRICTS,
             produces = {
@@ -284,12 +343,21 @@ class RetrieveEngAddressServiceApiController
     )
     Flux<EntityModel<DistrictEngListResponse.DistrictEngList>> readDistricts(
             final ServerWebExchange exchange,
+            @Parameter(description = DESCRIPTION_STATE_NAME, example = EXAMPLE_STATE_NAME)
             @PathVariable(PATH_NAME_STATE_NAME) final String stateName,
+            @Parameter(description = DESCRIPTION_CITY_NAME, example = EXAMPLE_CITY_NAME)
             @PathVariable(PATH_NAME_CITY_NAME) final String cityName) {
         return districtPublisher(stateName, cityName, v -> true, c -> true)
                 .map(r -> model(stateName, cityName, r));
     }
 
+    @Operation(
+            operationId = "readEngDistrict",
+            summary = "Reads a district.",
+            description = "Reads the district of specified name in specified city."
+    )
+    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_SINGLE)
+    @ApiResponse(responseCode = "404", description = DESCRIPTION_NOT_FOUND, content = @Content)
     @GetMapping(
             path = _RetrieveEngAddressServiceApiConstants.REQUEST_URI_DISTRICT,
             produces = {
@@ -298,8 +366,11 @@ class RetrieveEngAddressServiceApiController
     )
     Mono<EntityModel<DistrictEngListResponse.DistrictEngList>> readDistrict(
             final ServerWebExchange exchange,
+            @Parameter(description = DESCRIPTION_STATE_NAME, example = EXAMPLE_STATE_NAME)
             @PathVariable(PATH_NAME_STATE_NAME) final String stateName,
+            @Parameter(description = DESCRIPTION_CITY_NAME, example = EXAMPLE_CITY_NAME)
             @PathVariable(name = PATH_NAME_CITY_NAME) final String cityName,
+            @Parameter(description = DESCRIPTION_DISTRICT_NAME, example = EXAMPLE_DISTRICT_NAME)
             @PathVariable(name = PATH_NAME_DISTRICT_NAME) final String districtName) {
         final var upperName = districtName.toUpperCase(Locale.ROOT);
         final var matches = districtPublisher(
@@ -342,7 +413,12 @@ class RetrieveEngAddressServiceApiController
         return EntityModel.of(content, links(stateName, cityName, districtName, content));
     }
 
-    @Operation(summary = "Reads district addresses.", description = "Reads all addresses in specified district.")
+    @Operation(
+            operationId = "readEngDistrictAddresses",
+            summary = "Reads all addresses in a district.",
+            description = "Reads all (land-lot based) addresses in specified district."
+    )
+    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_MULTIPLE)
     @GetMapping(
             path = REQUEST_URI_DISTRICT_ADDRESSES,
             produces = {
@@ -352,8 +428,11 @@ class RetrieveEngAddressServiceApiController
     )
     Flux<EntityModel<LandAddressEngSearchList>> readDistrictAddresses(
             final ServerWebExchange exchange,
+            @Parameter(description = DESCRIPTION_STATE_NAME, example = EXAMPLE_STATE_NAME)
             @PathVariable(PATH_NAME_STATE_NAME) final String stateName,
+            @Parameter(description = DESCRIPTION_CITY_NAME, example = EXAMPLE_CITY_NAME)
             @PathVariable(PATH_NAME_CITY_NAME) final String cityName,
+            @Parameter(description = DESCRIPTION_DISTRICT_NAME, example = EXAMPLE_DISTRICT_NAME)
             @PathVariable(PATH_NAME_DISTRICT_NAME) final String districtName) {
         return districtAddressPublisher(
                 stateName,
@@ -408,6 +487,12 @@ class RetrieveEngAddressServiceApiController
         return EntityModel.of(content, links(stateName, cityName, content));
     }
 
+    @Operation(
+            operationId = "readEngRoads",
+            summary = "Reads all roads.",
+            description = "Reads all roads (도로명) in specified city."
+    )
+    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_MULTIPLE)
     @GetMapping(
             path = REQUEST_URI_ROADS,
             produces = {
@@ -417,13 +502,22 @@ class RetrieveEngAddressServiceApiController
     )
     Flux<EntityModel<RoadEngListResponse.RoadEngList>> readRoads(
             final ServerWebExchange exchange,
+            @Parameter(description = DESCRIPTION_STATE_NAME, example = EXAMPLE_STATE_NAME)
             @PathVariable(PATH_NAME_STATE_NAME) final String stateName,
+            @Parameter(description = DESCRIPTION_CITY_NAME, example = EXAMPLE_CITY_NAME)
             @PathVariable(PATH_NAME_CITY_NAME) final String cityName) {
         return roadPublisher(stateName, cityName, v -> true, c -> true)
                 .map(r -> model(stateName, cityName, r))
                 ;
     }
 
+    @Operation(
+            operationId = "readEngRoad",
+            summary = "Reads a road.",
+            description = "Reads the road of specified name in specified city."
+    )
+    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_SINGLE)
+    @ApiResponse(responseCode = "404", description = DESCRIPTION_NOT_FOUND, content = @Content)
     @GetMapping(
             path = REQUEST_URI_ROAD,
             produces = {
@@ -432,8 +526,11 @@ class RetrieveEngAddressServiceApiController
     )
     Mono<EntityModel<RoadEngListResponse.RoadEngList>> readRoad(
             final ServerWebExchange exchange,
+            @Parameter(description = DESCRIPTION_STATE_NAME, example = EXAMPLE_STATE_NAME)
             @PathVariable(PATH_NAME_STATE_NAME) final String stateName,
+            @Parameter(description = DESCRIPTION_CITY_NAME, example = EXAMPLE_CITY_NAME)
             @PathVariable(name = PATH_NAME_CITY_NAME) final String cityName,
+            @Parameter(description = DESCRIPTION_ROAD_NAME, example = EXAMPLE_ROAD_NAME)
             @PathVariable(name = PATH_NAME_ROAD_NAME) final String roadName) {
         final var upperName = roadName.toUpperCase(Locale.ROOT);
         final var matches = roadPublisher(
@@ -478,6 +575,12 @@ class RetrieveEngAddressServiceApiController
         return EntityModel.of(content, links(stateName, cityName, roadName, content));
     }
 
+    @Operation(
+            operationId = "readEngRoadAddresses",
+            summary = "Reads all addresses on a road.",
+            description = "Reads all (road-name based) addresses on specified road."
+    )
+    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_MULTIPLE)
     @GetMapping(
             path = REQUEST_URI_ROAD_ADDRESSES,
             produces = {
@@ -487,8 +590,11 @@ class RetrieveEngAddressServiceApiController
     )
     Flux<EntityModel<RoadAddressEngSearchListResponse.RoadAddressEngSearchList>> readRoadAddresses(
             final ServerWebExchange exchange,
+            @Parameter(description = DESCRIPTION_STATE_NAME, example = EXAMPLE_STATE_NAME)
             @PathVariable(PATH_NAME_STATE_NAME) final String stateName,
+            @Parameter(description = DESCRIPTION_CITY_NAME, example = EXAMPLE_CITY_NAME)
             @PathVariable(PATH_NAME_CITY_NAME) final String cityName,
+            @Parameter(description = DESCRIPTION_ROAD_NAME, example = EXAMPLE_ROAD_NAME)
             @PathVariable(PATH_NAME_ROAD_NAME) final String roadName) {
         return roadAddressPublisher(stateName, cityName, roadName, v -> true)
                 .map(v -> model(stateName, cityName, roadName, v));

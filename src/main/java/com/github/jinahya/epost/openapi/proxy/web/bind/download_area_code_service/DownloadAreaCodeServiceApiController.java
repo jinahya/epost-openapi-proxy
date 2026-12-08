@@ -6,6 +6,9 @@ import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.download_area_
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.download_area_code_service.AreaCodeInfoResponse;
 import com.github.jinahya.epost.openapi.proxy.web.bind._ApiController;
 import com.github.jinahya.epost.openapi.proxy.web.reactive.function.client.WebClientUtils;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -36,12 +39,27 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-@Tag(name = _DownloadAreaCodeServiceApiConstants.TAG)
+@Tag(
+        name = _DownloadAreaCodeServiceApiConstants.TAG,
+        description = """
+                Downloadable files of postal (area) codes.
+                Backed by the `downloadAreaCodeService` upstream service."""
+)
 @RestController
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 @Slf4j
 class DownloadAreaCodeServiceApiController
         extends _ApiController<DownloadAreaCodeServiceApiService> {
+
+    // -------------------------------------------------------------------------------------------------------- OPENAPI
+    private static final String DESCRIPTION_BAD_REQUEST = "Unknown `dwldSe`.";
+
+    private static final String DESCRIPTION_DWLD_SE = """
+            The kind of the file to download; \
+            `1` for 우편번호 전체 (all), \
+            `2` for 우편번호 변경분 (changes), \
+            `3` for 범위 주소 (ranged addresses), \
+            `4` for 사서함 주소 (P.O. box addresses).""";
 
     private static Iterable<Link> links(final AreaCodeInfoResponse response) {
         final var request = response.getRequestInstance();
@@ -91,9 +109,17 @@ class DownloadAreaCodeServiceApiController
      * @param exchange a server web exchange.
      * @return a flux of all responses for all values of {@link DwldSe} enum.
      */
-    @ApiResponse(content = {
-            @Content(schema = @Schema(implementation = AreaCodeInfoResponse.class))
-    })
+    @Operation(
+            operationId = "readAreaCodeInfos",
+            summary = "Reads area code infos of all kinds.",
+            description = "Reads the area code info for each kind (`dwldSe`) of the files."
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = """
+                    Area code infos; streamed, one per line, with `application/x-ndjson`, or as a JSON array with \
+                    `application/hal+json`."""
+    )
     @GetMapping(
             path = {
                     _DownloadAreaCodeServiceApiConstants.REQUEST_URI_AREA_CODE_INFO
@@ -118,9 +144,13 @@ class DownloadAreaCodeServiceApiController
      * @param dwldSe   the value of {@link DwldSe} enum for the response.
      * @return a mono of the responses for the {@code dwldSe}.
      */
-    @ApiResponse(content = {
-            @Content(schema = @Schema(implementation = AreaCodeInfoResponse.class))
-    })
+    @Operation(
+            operationId = "readAreaCodeInfo",
+            summary = "Reads an area code info.",
+            description = "Reads the area code info, which contains the URL of the file, of specified kind."
+    )
+    @ApiResponse(responseCode = "200", description = "The area code info.")
+    @ApiResponse(responseCode = "400", description = DESCRIPTION_BAD_REQUEST, content = @Content)
     @GetMapping(
             path = {
                     _DownloadAreaCodeServiceApiConstants.REQUEST_URI_DWLD_SE
@@ -131,6 +161,7 @@ class DownloadAreaCodeServiceApiController
     )
     Mono<EntityModel<AreaCodeInfoResponse>> readAreaCodeInfo(
             final ServerWebExchange exchange,
+            @Parameter(description = DESCRIPTION_DWLD_SE)
             @PathVariable(_DownloadAreaCodeServiceApiConstants.PATH_NAME_DWLD_SE) final DwldSe dwldSe) {
         return service()
                 .exchange(AreaCodeInfoRequest.of(dwldSe))
@@ -147,6 +178,17 @@ class DownloadAreaCodeServiceApiController
      * @param dwldSe   the value of {@link DwldSe} to download.
      * @return a mono of {@code $.file} value of the {@link AreaCodeInfoResponse} for {@code dwldSe}.
      */
+    @Operation(
+            operationId = "readAreaCodeInfoFile",
+            summary = "Reads the URL of a file.",
+            description = "Reads the URL (`$.file`) of the file of specified kind."
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "The URL of the file.",
+            content = @Content(mediaType = MediaType.TEXT_PLAIN_VALUE, schema = @Schema(type = "string", format = "uri"))
+    )
+    @ApiResponse(responseCode = "400", description = DESCRIPTION_BAD_REQUEST, content = @Content)
     @GetMapping(
             path = {
                     _DownloadAreaCodeServiceApiConstants.REQUEST_URI_FILE
@@ -157,6 +199,7 @@ class DownloadAreaCodeServiceApiController
     )
     Mono<String> readAreaCodeInfoFile(
             final ServerWebExchange exchange,
+            @Parameter(description = DESCRIPTION_DWLD_SE)
             @PathVariable(_DownloadAreaCodeServiceApiConstants.PATH_NAME_DWLD_SE) final DwldSe dwldSe) {
         return service()
                 .exchange(AreaCodeInfoRequest.of(dwldSe))
@@ -176,6 +219,31 @@ class DownloadAreaCodeServiceApiController
      * @param filename a value for the {@code filename} element of the {@value HttpHeaders#CONTENT_DISPOSITION} header.
      * @return a flux of data buffers.
      */
+    @Operation(
+            operationId = "readAreaCodeInfoFileContent",
+            summary = "Downloads a file.",
+            description = "Downloads (relays) the content of the file of specified kind."
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "The content of the file.",
+            headers = @Header(
+                    name = HttpHeaders.CONTENT_DISPOSITION,
+                    description = "Present, as `attachment`, only when `attach` is `true`.",
+                    schema = @Schema(type = "string")
+            ),
+            content = {
+                    @Content(
+                            mediaType = MediaType.APPLICATION_OCTET_STREAM_VALUE,
+                            schema = @Schema(type = "string", format = "binary")
+                    ),
+                    @Content(
+                            mediaType = "application/zip",
+                            schema = @Schema(type = "string", format = "binary")
+                    )
+            }
+    )
+    @ApiResponse(responseCode = "400", description = DESCRIPTION_BAD_REQUEST, content = @Content)
     @GetMapping(
             path = {
                     _DownloadAreaCodeServiceApiConstants.REQUEST_URI_FILE_CONTENT
@@ -187,9 +255,14 @@ class DownloadAreaCodeServiceApiController
     )
     Publisher<DataBuffer> readAreaCodeInfoFileContent(
             final ServerWebExchange exchange,
+            @Parameter(description = DESCRIPTION_DWLD_SE)
             @PathVariable(_DownloadAreaCodeServiceApiConstants.PATH_NAME_DWLD_SE) final DwldSe dwldSe,
+            @Parameter(description = "Whether to respond with a `Content-Disposition: attachment` header.")
             @RequestParam(value = _DownloadAreaCodeServiceApiConstants.PARAM_ATTACH, required = false)
             final Boolean attach,
+            @Parameter(description = """
+                    The `filename` of the `Content-Disposition` header, when `attach` is `true`; defaults to the \
+                    name of the upstream file.""")
             @RequestParam(value = _DownloadAreaCodeServiceApiConstants.PARAM_FILENAME, required = false)
             final String filename) {
         return getFileContentPublisher(
