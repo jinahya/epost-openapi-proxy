@@ -161,9 +161,18 @@ epost:
 * 끄기: `spring.cache.type=none` (또는 `@EnableCaching` 제거)
 * `/api` service 들은 `Mono` 를 반환하므로, provider 가 reactive (`Cache#retrieve`) 를 지원해야 한다. Caffeine 은
   `spring.cache.caffeine.cache-mode=async` 가 필요하고, Redis 는 그대로 지원된다.
-* cache 이름은 service 별로 하나로 고정되어 있으며
+* cache 이름은 service 별로 하나로 고정되어 있으며, 상수 클래스
   [`ApiCacheNames`](src/main/java/com/github/jinahya/epost/openapi/proxy/web/bind/ApiCacheNames.java) 에 정의되어 있다.
-  (예: `epost-openapi-proxy.retrieve_eng_address_service`)
+  애플리케이션은 문자열 대신 이 상수들을 참조한다.
+
+  | 상수                                               | 값                                                                  |
+  |--------------------------------------------------|--------------------------------------------------------------------|
+  | `CACHE_MANAGER`                                  | `cacheManager` (`/api` service 들이 사용하는 `CacheManager` bean 이름)       |
+  | `PREFIX`                                         | `epost-openapi-proxy.` (모든 cache 이름의 공통 prefix)                      |
+  | `DOWNLOAD_AREA_CODE_SERVICE`                     | `epost-openapi-proxy.download_area_code_service`                     |
+  | `RETRIEVE_ENG_ADDRESS_SERVICE`                   | `epost-openapi-proxy.retrieve_eng_address_service`                   |
+  | `RETRIEVE_NEW_ADRESS_AREA_CD_SEARCH_ALL_SERVICE` | `epost-openapi-proxy.retrieve_new_adress_area_cd_search_all_service` |
+  | `RETRIEVE_NEW_ADRESS_AREA_CD_SERVICE`            | `epost-openapi-proxy.retrieve_new_adress_area_cd_service`            |
 * `spring.cache.cache-names` 를 지정하면 `CacheManager` 는 나열된 cache 만 제공하므로, 지정할 경우 위 이름을 **모두** 나열한다.
   (일부만 나열하면 나머지 service 호출 시 `Cannot find cache named ...` 로 실패한다.) 지정하지 않으면 사용 시 생성된다.
 * `spring.cache.*` 의 크기/만료 설정(`caffeine.spec`, `redis.time-to-live` 등)은 모든 cache 에 동일하게 적용된다.
