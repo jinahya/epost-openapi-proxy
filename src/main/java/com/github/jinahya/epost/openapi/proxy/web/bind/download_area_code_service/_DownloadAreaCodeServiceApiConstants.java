@@ -13,6 +13,7 @@ final class _DownloadAreaCodeServiceApiConstants {
 
     // -----------------------------------------------------------------------------------------------------------------
     static final String REL_FILE = "file";
+
     static final String REL_FILE_CONTENT = "fileContent";
 
     // -----------------------------------------------------------------------------------------------------------------

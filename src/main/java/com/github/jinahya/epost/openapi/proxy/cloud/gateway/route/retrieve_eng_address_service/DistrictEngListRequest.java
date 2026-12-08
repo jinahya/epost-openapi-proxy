@@ -10,8 +10,8 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.util.UriBuilder;
 
-import java.util.Optional;
 import java.io.Serial;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 
 @Setter

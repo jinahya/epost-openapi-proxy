@@ -2,7 +2,6 @@ package com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.download_area
 
 import com.github.jinahya.epost.openapi.proxy._hidden._java.net._HttpURLConnection_Utils;
 import lombok.extern.slf4j.Slf4j;
-
 import org.jspecify.annotations.Nullable;
 
 import java.io.BufferedReader;
@@ -66,6 +65,7 @@ public final class AreaCodeInfoUtils {
     }
 
     // -----------------------------------------------------------------------------------------------------------------
+
     /**
      * The charset of {@code *.txt} entries; the entry <em>names</em> are in {@link #CHARSET}.
      */

@@ -13,15 +13,15 @@
   </root>
 
   <springProfile name="dev">
-  <logger name="org.springframework" level="trace"/>
-  <logger name="org.springframework.boot.autoconfigure.web" level="trace"/>
-  <logger name="org.springframework.core.codec.StringDecoder" level="trace"/>
-  <logger name="org.springframework.cloud.gateway" level="trace"/>
-  <logger name="org.springframework.cloud.gateway.handler.RoutePredicateHandlerMapping" level="trace"/>
-  <logger name="org.springframework.http.server.reactive" level="trace"/>
-  <logger name="org.springframework.web.reactive" level="trace"/>
-  <logger name="reactor.netty" level="debug"/>
-  <logger name="redisratelimiter" level="debug"/>
+    <logger name="org.springframework" level="trace"/>
+    <logger name="org.springframework.boot.autoconfigure.web" level="trace"/>
+    <logger name="org.springframework.core.codec.StringDecoder" level="trace"/>
+    <logger name="org.springframework.cloud.gateway" level="trace"/>
+    <logger name="org.springframework.cloud.gateway.handler.RoutePredicateHandlerMapping" level="trace"/>
+    <logger name="org.springframework.http.server.reactive" level="trace"/>
+    <logger name="org.springframework.web.reactive" level="trace"/>
+    <logger name="reactor.netty" level="debug"/>
+    <logger name="redisratelimiter" level="debug"/>
   </springProfile>
 
 </configuration>

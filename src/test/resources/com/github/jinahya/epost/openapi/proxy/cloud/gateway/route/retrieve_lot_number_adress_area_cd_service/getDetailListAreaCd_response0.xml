@@ -1,1 +1,25 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><DetailListResponse><cmmMsgHeader><requestMsgId></requestMsgId><responseMsgId></responseMsgId><responseTime>20261208:011155315</responseTime><successYN>Y</successYN><returnCode>00</returnCode><errMsg></errMsg><totalCount>214</totalCount><countPerPage>2</countPerPage><totalPage>107</totalPage><currentPage>1</currentPage></cmmMsgHeader><detailListAreaCd><no>1</no><zipNo>61718</zipNo><adres>전남광주통합특별시 남구 주월동 20-12~20-13</adres></detailListAreaCd><detailListAreaCd><no>2</no><zipNo>61729</zipNo><adres>전남광주통합특별시 남구 주월동 20-30</adres></detailListAreaCd></DetailListResponse>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<DetailListResponse>
+  <cmmMsgHeader>
+    <requestMsgId></requestMsgId>
+    <responseMsgId></responseMsgId>
+    <responseTime>20261208:011155315</responseTime>
+    <successYN>Y</successYN>
+    <returnCode>00</returnCode>
+    <errMsg></errMsg>
+    <totalCount>214</totalCount>
+    <countPerPage>2</countPerPage>
+    <totalPage>107</totalPage>
+    <currentPage>1</currentPage>
+  </cmmMsgHeader>
+  <detailListAreaCd>
+    <no>1</no>
+    <zipNo>61718</zipNo>
+    <adres>전남광주통합특별시 남구 주월동 20-12~20-13</adres>
+  </detailListAreaCd>
+  <detailListAreaCd>
+    <no>2</no>
+    <zipNo>61729</zipNo>
+    <adres>전남광주통합특별시 남구 주월동 20-30</adres>
+  </detailListAreaCd>
+</DetailListResponse>

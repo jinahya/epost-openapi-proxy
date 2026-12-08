@@ -12,7 +12,8 @@ class LotNumberListAreaCdResponseTest
 
     @Nested
     class LotNumberListAreaCdItemTest
-            extends AbstractResponseElementTypeTest<LotNumberListAreaCdResponse.LotNumberListAreaCdItem, LotNumberListAreaCdResponse> {
+            extends
+            AbstractResponseElementTypeTest<LotNumberListAreaCdResponse.LotNumberListAreaCdItem, LotNumberListAreaCdResponse> {
 
         LotNumberListAreaCdItemTest() {
             super(LotNumberListAreaCdResponse.LotNumberListAreaCdItem.class);

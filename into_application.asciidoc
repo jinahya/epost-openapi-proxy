@@ -1,0 +1,157 @@
+= Into an Application
+:toc:
+:toclevels: 2
+:icons: font
+:revdate: 2026-12-08
+
+Design notes for turning `epost-openapi-proxy` from a "library" into an extensible *application module*.
+This document records decisions, their status, and open questions.
+
+An *application module* here means: the module provides the whole application (endpoints, routes, configuration,
+services), but not the application class nor the application properties. Downstream supplies its own
+`@SpringBootApplication` and `application.yaml`, includes this module, and configures and extends it.
+It is deliberately *not* a Spring Boot starter (no auto-configuration) and has no executable/server artifact of its own.
+
+The module is *wrapped*, not embedded: the downstream application is a dedicated proxy application, not an existing
+application with its own endpoints that also hosts this module. Consequently, the module may own the whole
+application's web space and global configuration (`/api`, HAL configuration, gateway `default-filters`).
+
+== Background
+
+The project is currently packaged as a plain jar (no `@SpringBootApplication` in `src/main`, `spring-boot-maven-plugin`
+only in `<pluginManagement>`) and described as a library. However, it ships application-level concerns:
+
+* `@RestController`s with fixed request URIs (`/api/...`, from `__WebBindConstants.REQUEST_URI_API`).
+* A global `HalConfiguration` bean (`HateoasConfiguration`) that affects every HAL response in the host.
+* Gateway `default-filters` (`_AddRequestParameterIfNotPresent=ServiceKey, ...`, `AddResponseHeader=Vary, Accept`)
+  which apply to *all* routes of the host.
+* Activation by component-scanning the whole `com.github.jinahya.epost.openapi.proxy` package.
+
+These make it a host-less application rather than a library. The decision is to embrace that and make it a proper
+application module: keep the application-level parts, but make them configurable by the downstream application.
+
+== Goals
+
+. Application module: downstream provides the application class and properties; nothing else is required.
+. Application properties (`epost.openapi.proxy.*`), defined by this module and set by downstream.
+. Opt-in caching of upstream responses, controlled by standard Spring means (`@EnableCaching`, `spring.cache.*`).
+
+== Non-goals
+
+* Data propagation (application events) and persistent storage of fetched data. Dropped; downstream that needs
+  durable storage can use a persistent cache provider (e.g. Redis) through the same caching mechanism.
+* Caching on the raw gateway path (`/postal/...`) by this module. Spring Cloud Gateway's own
+  `local-response-cache` filter, configured with standard `spring.cloud.gateway.*` properties, already covers it.
+
+== Application properties
+
+A single `@ConfigurationProperties("epost.openapi.proxy")` type, with `spring-boot-configuration-processor` for IDE
+metadata. Routes and controllers consume these instead of literals.
+
+*Done*: `EpostOpenapiProxyProperties` (`context` package) with `service-key` (required, masked in `toString`) and
+`upstream.base-uri`; routes use `${epost.openapi.proxy.upstream.base-uri:...}`.
+
+.Property layout
+[source,yaml]
+----
+epost:
+  openapi:
+    proxy:
+      service-key: ...                        # required
+      upstream:
+        base-uri: http://openapi.epost.go.kr  # default
+----
+
+Not configurable, by design (see the wrapping note above): the `/api` base path
+(`__WebBindConstants.REQUEST_URI_API`), the HAL configuration (`HateoasConfiguration`), and the gateway
+`default-filters`.
+
+== Caching
+
+*Done.* Caching is *opt-in*, provider-agnostic, and controlled by standard Spring means only; the module defines no
+cache-specific property.
+
+=== Enabling
+
+* On: downstream adds `@EnableCaching` to its application class.
+* Provider and tuning: downstream's dependencies and standard `spring.cache.*` properties (`type`, `cache-names`,
+  `caffeine.spec`, `caffeine.cache-mode`, `redis.time-to-live`, ...).
+* Off: `spring.cache.type=none` (e.g. per profile), or no `@EnableCaching`.
+* With `@EnableCaching` but no provider, Spring Boot falls back to `simple` (unbounded map); documented.
+
+.Downstream example (Caffeine)
+[source,yaml]
+----
+spring:
+  cache:
+    type: caffeine
+    caffeine:
+      cache-mode: async   # required; see below
+      spec: maximumSize=10000,expireAfterWrite=1h
+----
+
+=== What is cached
+
+* The typed `/api` path: `@Cacheable` on the per-service `*ApiService#exchange(...)` methods (package-private methods
+  work with the class-based proxies).
+* Cache names: fixed, one per service, public constants in `web.bind.ApiCacheNames`, e.g.
+  `epost-openapi-proxy.retrieve_eng_address_service`. If downstream sets `spring.cache.cache-names`, it must list all of
+  them (the manager then serves only listed caches).
+* Tuning: `spring.cache.*` applies to all caches alike. Per-cache tuning is downstream configuration with standard
+  customizers (`CacheManagerCustomizer<CaffeineCacheManager>#registerCustomCache` with `buildAsync()`,
+  `RedisCacheManagerBuilderCustomizer#withCacheConfiguration`), referring to `ApiCacheNames`.
+* Cache keys: the request instance; `serviceKey` is `null` on this path and excluded from `toString`.
+* Only successful responses are cached; errors (e.g. `UpstreamResponseException`) are not.
+
+=== Reactive
+
+Service methods return `Mono`; the `Cache` must implement `retrieve(...)`. Caffeine needs
+`spring.cache.caffeine.cache-mode=async` (a standard Spring Boot 4 property, so no module code); Redis and `simple`
+work as is.
+
+=== Multiple `CacheManager`s
+
+Spring Cloud Gateway's `local-response-cache` registers its own `gatewayCacheManager`. With `@EnableCaching`, Spring
+requires a single default `CacheManager` at startup and fails otherwise -- regardless of per-operation settings.
+
+* The module's services name their manager explicitly: `@CacheConfig(cacheManager = ApiCacheNames.CACHE_MANAGER)`,
+  i.e. `cacheManager`, Spring Boot's auto-configured bean name. A downstream-defined `CacheManager` should use it.
+* Downstream declares the default with a standard `CachingConfigurer` bean when multiple managers exist; the sample
+  application (`com.mycompany.Application`) does so. The module doesn't ship one, since only one `CachingConfigurer` may
+  exist and it belongs to the application.
+
+=== Dependencies
+
+* `spring-boot-starter-cache` stays (abstraction only).
+* `caffeine` is in `test` scope: the module doesn't impose a provider. Note that the gateway's `local-response-cache`
+  also needs Caffeine on downstream's classpath.
+
+== Downstream usage
+
+Downstream is a Spring Boot (WebFlux) application that:
+
+. Depends on this module (plain jar; this module has no `main` and is not repackaged).
+. Provides its own `@SpringBootApplication` class (a thin wrapper; the application is dedicated to this module) and
+  includes this module's beans -- by component-scanning `com.github.jinahya.epost.openapi.proxy` (marker class
+  `NoOp`).
+. Provides its own `application.yaml` with `epost.openapi.proxy.*` (at least `service-key`), imports the routes, and,
+  if wanted, a cache provider with `spring.cache.*`.
+. Optionally adds `@EnableCaching` (and a `CachingConfigurer` when multiple `CacheManager`s exist).
+
+No plugin mechanism and no auto-configuration: downstream's own application context and properties are the
+extension point.
+
+=== Bundled resources
+
+Since downstream owns the application properties, the module ships only `epost-openapi-proxy-routes.yaml`.
+
+* *Done*: the former `application-epost-openapi-proxy-{development,production}.yaml` (routes import + wiretap on/off)
+  moved to test resources, folded into `application-{development,production}.yaml`.
+* Downstream imports the routes explicitly: `spring.config.import: classpath:epost-openapi-proxy-routes.yaml`
+  (the test `application.yaml` does so).
+* Later (optional): define routes in Java (`RouteLocator` bean) driven by `epost.openapi.proxy.*`, removing the
+  import.
+
+== Open questions
+
+* Inclusion: package scan (`NoOp`) only, or also a single `@Import`-able configuration class?

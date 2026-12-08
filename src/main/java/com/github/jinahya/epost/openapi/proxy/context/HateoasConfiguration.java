@@ -15,7 +15,7 @@ class HateoasConfiguration {
                 .withMediaType(MediaType.APPLICATION_NDJSON)
                 .withMapperBuilderCustomizer(b -> b
 //                        .disable(SerializationFeature.INDENT_OUTPUT)
-                        .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+                                                     .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
                 );
     }
 }

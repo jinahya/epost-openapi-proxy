@@ -1,7 +1,5 @@
 package com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service;
 
-import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.LandAddressEngSearchListResponse;
-import com.github.jinahya.epost.openapi.proxy.web.bind._Pagination;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.PageInfo;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.CityEngListRequest;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.CityEngListResponse;
@@ -10,6 +8,7 @@ import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_a
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.DistrictEngListRequest;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.DistrictEngListResponse;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.LandAddressEngSearchListRequest;
+import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.LandAddressEngSearchListResponse;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.LandAddressEngSearchListResponse.LandAddressEngSearchList;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.RoadAddressEngSearchListRequest;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.RoadAddressEngSearchListResponse;
@@ -20,6 +19,7 @@ import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_a
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.StateEngListRequest;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.StateEngListResponse;
 import com.github.jinahya.epost.openapi.proxy.web.bind._ApiController;
+import com.github.jinahya.epost.openapi.proxy.web.bind._Pagination;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -41,9 +41,9 @@ import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.util.Objects;
 import java.util.List;
-import java.util.NoSuchElementException;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.function.Predicate;
 
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.PATH_NAME_CITY_NAME;
@@ -80,6 +80,13 @@ import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_addre
 })
 class RetrieveEngAddressServiceApiController
         extends _ApiController<RetrieveEngAddressServiceApiService> {
+
+    private static <T> Mono<T> firstOrNotFound(final ServerWebExchange exchange, final Flux<T> matches) {
+        return matches.next().switchIfEmpty(Mono.defer(() -> {
+            exchange.getResponse().setStatusCode(HttpStatus.NOT_FOUND);
+            return Mono.empty();
+        }));
+    }
 
     // ---------------------------------------------------------------------------------------------------- CONSTRUCTORS
 
@@ -136,16 +143,8 @@ class RetrieveEngAddressServiceApiController
     Mono<EntityModel<StateEngListResponse.StateEngList>> readState(
             final ServerWebExchange exchange,
             @PathVariable(PATH_NAME_STATE_NAME) final String stateName) {
-        return statePublisher(s -> s.getStateEngName().equals(stateName))
-                .single()
-                .map(this::model)
-                .onErrorResume(
-                        NoSuchElementException.class,
-                        t -> {
-                            exchange.getResponse().setStatusCode(HttpStatus.NOT_FOUND);
-                            return Mono.empty();
-                        }
-                );
+        return firstOrNotFound(exchange, statePublisher(s -> stateName.equals(s.getStateEngName())))
+                .map(this::model);
     }
 
     // ---------------------------------------------------------------------------------- /.../states/{stateName}/cities
@@ -225,16 +224,8 @@ class RetrieveEngAddressServiceApiController
             @PathVariable(name = PATH_NAME_STATE_NAME) final String stateName,
             @Parameter(description = "the name of the city")
             @PathVariable(name = PATH_NAME_CITY_NAME) final String cityName) {
-        return cityPublisher(stateName, c -> c.getCityEngName().equals(cityName))
-                .map(c -> model(stateName, c))
-                .single()
-                .onErrorResume(
-                        NoSuchElementException.class,
-                        t -> {
-                            exchange.getResponse().setStatusCode(HttpStatus.NOT_FOUND);
-                            return Mono.empty();
-                        }
-                );
+        return firstOrNotFound(exchange, cityPublisher(stateName, c -> cityName.equals(c.getCityEngName())))
+                .map(c -> model(stateName, c));
     }
 
     // ------------------------------------------------------------- /.../states/{stateName}/cities/{cityName}/districts
@@ -243,7 +234,8 @@ class RetrieveEngAddressServiceApiController
             final Predicate<? super DistrictEngFirstNameListResponse.DistrictEngFirstNameList> filter1,
             final Predicate<? super DistrictEngListResponse.DistrictEngList> filter2) {
         return service().exchange(DistrictEngFirstNameListRequest.of(null, stateName, cityName))
-                .flatMapMany(r -> Flux.fromIterable(Objects.requireNonNullElse(r.getDistrictEngFirstNameList(), List.of())))
+                .flatMapMany(
+                        r -> Flux.fromIterable(Objects.requireNonNullElse(r.getDistrictEngFirstNameList(), List.of())))
                 .filter(filter1)
                 .map(e -> DistrictEngListRequest.of(null, stateName, cityName, e.getDistrictEngFirstName()))
                 .flatMapSequential(r -> service().exchange(r), 5)
@@ -309,21 +301,14 @@ class RetrieveEngAddressServiceApiController
             @PathVariable(PATH_NAME_STATE_NAME) final String stateName,
             @PathVariable(name = PATH_NAME_CITY_NAME) final String cityName,
             @PathVariable(name = PATH_NAME_DISTRICT_NAME) final String districtName) {
-        return districtPublisher(
+        final var upperName = districtName.toUpperCase(Locale.ROOT);
+        final var matches = districtPublisher(
                 stateName,
                 cityName,
-                v -> districtName.toUpperCase().startsWith(v.getDistrictEngFirstName()),
-                v -> v.getDistrictEngName().equals(districtName)
-        )
-                .map(d -> model(stateName, cityName, d))
-                .single()
-                .onErrorResume(
-                        NoSuchElementException.class,
-                        t -> {
-                            exchange.getResponse().setStatusCode(HttpStatus.NOT_FOUND);
-                            return Mono.empty();
-                        }
-                );
+                v -> v.getDistrictEngFirstName() != null && upperName.startsWith(v.getDistrictEngFirstName()),
+                v -> districtName.equals(v.getDistrictEngName())
+        );
+        return firstOrNotFound(exchange, matches).map(d -> model(stateName, cityName, d));
     }
 
     // ------------------------------------ /.../states/{stateName}/cities/{cityName}/districts/{districtName}/addresses
@@ -450,21 +435,14 @@ class RetrieveEngAddressServiceApiController
             @PathVariable(PATH_NAME_STATE_NAME) final String stateName,
             @PathVariable(name = PATH_NAME_CITY_NAME) final String cityName,
             @PathVariable(name = PATH_NAME_ROAD_NAME) final String roadName) {
-        return roadPublisher(
+        final var upperName = roadName.toUpperCase(Locale.ROOT);
+        final var matches = roadPublisher(
                 stateName,
                 cityName,
-                v -> roadName.toUpperCase().startsWith(v.getRoadEngFirstName()),
-                c -> c.getRoadEngName().equals(roadName)
-        )
-                .map(r -> model(stateName, cityName, r))
-                .single()
-                .onErrorResume(
-                        NoSuchElementException.class,
-                        t -> {
-                            exchange.getResponse().setStatusCode(HttpStatus.NOT_FOUND);
-                            return Mono.empty();
-                        }
-                );
+                v -> v.getRoadEngFirstName() != null && upperName.startsWith(v.getRoadEngFirstName()),
+                c -> roadName.equals(c.getRoadEngName())
+        );
+        return firstOrNotFound(exchange, matches).map(r -> model(stateName, cityName, r));
     }
 
     // -------------------------------------------- /.../states/{stateName}/cities/{cityName}/roads/{roadName}/addresses

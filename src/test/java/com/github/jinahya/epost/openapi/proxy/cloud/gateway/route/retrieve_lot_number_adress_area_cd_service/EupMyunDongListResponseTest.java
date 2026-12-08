@@ -12,7 +12,8 @@ class EupMyunDongListResponseTest
 
     @Nested
     class EupMyunDongListItemTest
-            extends AbstractResponseElementTypeTest<EupMyunDongListResponse.EupMyunDongListItem, EupMyunDongListResponse> {
+            extends
+            AbstractResponseElementTypeTest<EupMyunDongListResponse.EupMyunDongListItem, EupMyunDongListResponse> {
 
         EupMyunDongListItemTest() {
             super(EupMyunDongListResponse.EupMyunDongListItem.class);

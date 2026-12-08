@@ -12,7 +12,8 @@ class ComplexListAreaCdResponseTest
 
     @Nested
     class ComplexListAreaCdItemTest
-            extends AbstractResponseElementTypeTest<ComplexListAreaCdResponse.ComplexListAreaCdItem, ComplexListAreaCdResponse> {
+            extends
+            AbstractResponseElementTypeTest<ComplexListAreaCdResponse.ComplexListAreaCdItem, ComplexListAreaCdResponse> {
 
         ComplexListAreaCdItemTest() {
             super(ComplexListAreaCdResponse.ComplexListAreaCdItem.class);

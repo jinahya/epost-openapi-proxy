@@ -18,17 +18,21 @@ import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_a
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.RoadEngListResponse;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.StateEngListRequest;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.StateEngListResponse;
+import com.github.jinahya.epost.openapi.proxy.web.bind.ApiCacheNames;
 import com.github.jinahya.epost.openapi.proxy.web.bind._ApiService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import reactor.core.publisher.Mono;
 
 @Validated
+@CacheConfig(cacheManager = ApiCacheNames.CACHE_MANAGER, cacheNames = ApiCacheNames.RETRIEVE_ENG_ADDRESS_SERVICE)
 @Service
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 @Slf4j
@@ -41,6 +45,7 @@ class RetrieveEngAddressServiceApiService
     // ---------------------------------------------------------------------------------------------------- CONSTRUCTORS
 
     // -----------------------------------------------------------------------------------------------------------------
+    @Cacheable
     @NotNull
     @SuppressWarnings({
             "java:S119" // <REQUEST ...>
@@ -52,44 +57,52 @@ class RetrieveEngAddressServiceApiService
     }
 
     // -----------------------------------------------------------------------------------------------------------------
+    @Cacheable
     @NotNull
     Mono<StateEngListResponse> exchange(@Valid @NotNull final StateEngListRequest request) {
         return super.exchangeResponse(request);
     }
 
     // -----------------------------------------------------------------------------------------------------------------
+    @Cacheable
     @NotNull
     Mono<CityEngListResponse> exchange(@Valid @NotNull final CityEngListRequest request) {
         return super.exchangeResponse(request);
     }
 
     // -----------------------------------------------------------------------------------------------------------------
+    @Cacheable
     @NotNull
     Mono<DistrictEngFirstNameListResponse> exchange(@Valid @NotNull final DistrictEngFirstNameListRequest request) {
         return super.exchangeResponse(request);
     }
 
+    @Cacheable
     @NotNull
     Mono<DistrictEngListResponse> exchange(@Valid @NotNull final DistrictEngListRequest request) {
         return super.exchangeResponse(request);
     }
 
+    @Cacheable
     @NotNull
     Mono<LandAddressEngSearchListResponse> exchange(@Valid @NotNull final LandAddressEngSearchListRequest request) {
         return super.exchangeResponse(request);
     }
 
     // -----------------------------------------------------------------------------------------------------------------
+    @Cacheable
     @NotNull
     Mono<RoadEngFirstNameListResponse> exchange(@Valid @NotNull final RoadEngFirstNameListRequest request) {
         return super.exchangeResponse(request);
     }
 
+    @Cacheable
     @NotNull
     Mono<RoadEngListResponse> exchange(@Valid @NotNull final RoadEngListRequest request) {
         return super.exchangeResponse(request);
     }
 
+    @Cacheable
     @NotNull
     Mono<RoadAddressEngSearchListResponse> exchange(@Valid @NotNull final RoadAddressEngSearchListRequest request) {
         return super.exchangeResponse(request);

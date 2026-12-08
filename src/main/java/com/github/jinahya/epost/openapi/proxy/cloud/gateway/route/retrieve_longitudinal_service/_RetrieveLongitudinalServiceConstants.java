@@ -13,7 +13,7 @@ public final class _RetrieveLongitudinalServiceConstants {
 
     public static final String REQUEST_URI_GET_LONGITUDINAL_DOMESTIC_LIST =
             _RouteConstants.REQUEST_URI_TRACE + '/' + SERVICE_NAME + '/' + SERVICE_NAME
-            + '/' + OPERATION_GET_LONGITUDINAL_DOMESTIC_LIST;
+                    + '/' + OPERATION_GET_LONGITUDINAL_DOMESTIC_LIST;
 
     /**
      * 등기번호 (13 digits).

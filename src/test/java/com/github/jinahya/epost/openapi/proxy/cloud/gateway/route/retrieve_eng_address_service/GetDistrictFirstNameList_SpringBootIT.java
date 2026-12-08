@@ -42,8 +42,9 @@ class GetDistrictFirstNameList_SpringBootIT
         final var response = exchange(request);
         assertValid(response);
         assertSucceeded(response);
-        java.util.Optional.ofNullable(response.getDistrictEngFirstNameList()).orElseGet(java.util.List::of).forEach(e -> {
-            log.debug("districtEngFirstName: {}", e);
-        });
+        java.util.Optional.ofNullable(response.getDistrictEngFirstNameList()).orElseGet(java.util.List::of)
+                .forEach(e -> {
+                    log.debug("districtEngFirstName: {}", e);
+                });
     }
 }

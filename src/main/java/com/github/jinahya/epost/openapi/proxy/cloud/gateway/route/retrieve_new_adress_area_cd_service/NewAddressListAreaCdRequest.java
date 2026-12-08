@@ -18,9 +18,9 @@ import lombok.Setter;
 import lombok.ToString;
 import org.springframework.web.util.UriBuilder;
 
-import java.util.Optional;
 import java.io.Serial;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 
 @Setter
@@ -125,7 +125,8 @@ public class NewAddressListAreaCdRequest
     }
 
     // -----------------------------------------------------------------------------------------------------------------
-    @Parameter(description = "검색구분; dong: 동(읍/면)명, road:도로명, post: 우편번호", required = false) // optional; upstream defaults to road
+    @Parameter(description = "검색구분; dong: 동(읍/면)명, road:도로명, post: 우편번호", required = false)
+    // optional; upstream defaults to road
     private SearchSe searchSe;
 
     @Parameter(description = "검색어", required = true)

@@ -32,6 +32,7 @@ abstract class __ApiService {
     // ---------------------------------------------------------------------------------------------------- CONSTRUCTORS
 
     // -----------------------------------------------------------------------------------------------------------------
+
     /**
      * Captures the builder Spring Boot configures (codecs, observation, customizers); falls back to a plain builder
      * when none is available.

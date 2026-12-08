@@ -6,9 +6,13 @@
 
 ## Abstract
 
-An application for
-proxying [과학기술정보통신부 우정사업본부 APIs](https://www.data.go.kr/tcs/dss/selectDataSetList.do?dType=API&keyword=%EA%B3%BC%ED%95%99%EA%B8%B0%EC%88%A0%EC%A0%95%EB%B3%B4%ED%86%B5%EC%8B%A0%EB%B6%80+%EC%9A%B0%EC%A0%95%EC%82%AC%EC%97%85%EB%B3%B8%EB%B6%80&operator=AND&detailKeyword=&publicDataPk=&recmSe=N&detailText=&relatedKeyword=&commaNotInData=&commaAndData=&commaOrData=&must_not=&tabId=&dataSetCoreTf=&coreDataNm=&sort=&relRadio=&orgFullName=&orgFilter=&org=&orgSearch=&currentPage=1&perPage=10&brm=&instt=&svcType=&kwrdArray=&extsn=&coreDataNmArray=&pblonsipScopeCode=)
+An application module for a proxy application of [과학기술정보통신부 우정사업본부 APIs](https://www.data.go.kr/tcs/dss/selectDataSetList.do?dType=API&keyword=%EA%B3%BC%ED%95%99%EA%B8%B0%EC%88%A0%EC%A0%95%EB%B3%B4%ED%86%B5%EC%8B%A0%EB%B6%80+%EC%9A%B0%EC%A0%95%EC%82%AC%EC%97%85%EB%B3%B8%EB%B6%80&operator=AND&detailKeyword=&publicDataPk=&recmSe=N&detailText=&relatedKeyword=&commaNotInData=&commaAndData=&commaOrData=&must_not=&tabId=&dataSetCoreTf=&coreDataNm=&sort=&relRadio=&orgFullName=&orgFilter=&org=&orgSearch=&currentPage=1&perPage=10&brm=&instt=&svcType=&kwrdArray=&extsn=&coreDataNmArray=&pblonsipScopeCode=)
 using [Spring Cloud Gateway](https://spring.io/projects/spring-cloud-gateway).
+
+본 모듈은 **application module** 이다. 애플리케이션의 모든 기능(route 정의, API controller/service, 설정)을 제공하지만,
+application class(`@SpringBootApplication`)와 application properties 는 포함하지 않는다. downstream 애플리케이션이 이 둘을
+제공하여 본 모듈을 감싸는(wrap) 전용 proxy 애플리케이션을 구성한다. (다른 애플리케이션에 끼워 넣어(embed) 사용하는 용도가 아니다.)
+(아래 [Usage](#usage) 참고)
 
 기본적으로 [공공데이터포털] 에서 발급받은 `인증키`(`serviceKey`) 를 이용하여 `openapi.epost.go.kr` 를 호출하는 방법은 아래와 같다.
 
@@ -74,12 +78,161 @@ sequenceDiagram
 | [도로명주소조회서비스]    | 새주소 5자리 우편번호 조회서비스   | `retrieve_new_adress_area_cd_service`            |       |
 | [국내우편물 종적 조회 서비스] | 국내우편물 배송조회 서비스 | `retrieve_longitudinal_service`                  | 등기번호(`rgist`)로 조회 |
 
+## Usage
+
+### Dependency
+
+```xml
+<dependency>
+  <groupId>io.github.jinahya</groupId>
+  <artifactId>epost-openapi-proxy</artifactId>
+  <version>${version.epost-openapi-proxy}</version>
+</dependency>
+```
+
+Spring Boot 4.2 / Spring Cloud 2026.0 (Gateway Server WebFlux) 기반이며, 이들 의존성은 `compile` scope 로 전이된다.
+
+### Component scan
+
+본 모듈은 auto-configuration 을 제공하지 않는다. 애플리케이션에서 `com.github.jinahya.epost.openapi.proxy` 패키지를 scan
+해야 하며, 패키지 마커로 `NoOp` class 를 사용할 수 있다.
+
+```java
+@EnableHypermediaSupport(type = EnableHypermediaSupport.HypermediaType.HAL, stacks = WebStack.WEBFLUX)
+@ComponentScan(basePackageClasses = {
+        Application.class,
+        com.github.jinahya.epost.openapi.proxy.NoOp.class
+})
+@SpringBootApplication
+public class Application {
+
+    public static void main(final String... args) {
+        SpringApplication.run(Application.class, args);
+    }
+}
+```
+
 ### Configuration
 
-* 모든 route 는 `epost-openapi-proxy-routes.yaml` 에 정의되어 있고, `application-epost-openapi-proxy-development.yaml` 과
-  `application-epost-openapi-proxy-production.yaml` 이 이를 import 한다.
-* wire logging (`wiretap`) 은 development 에서만 켜진다. 테스트용 logback 설정은 로그에서 `serviceKey` 값을 `****` 로 가린다.
+route 정의는 jar 에 포함된 설정 파일을 import 하여 사용한다. 그 외 application properties (profile, wire logging 등)는
+애플리케이션이 직접 정의한다.
+
+| resource                          | description                                 |
+|-----------------------------------|---------------------------------------------|
+| `epost-openapi-proxy-routes.yaml` | 모든 route 와 공통 `default-filters` (profile 무관) |
+
+애플리케이션의 설정에서 위 파일을 import 하고, `인증키`를 `epost.openapi.proxy.service-key` 로 지정한다.
+
+| property                                | description                                   | default                      |
+|-----------------------------------------|-----------------------------------------------|------------------------------|
+| `epost.openapi.proxy.service-key`       | [공공데이터포털] 에서 발급받은 `인증키` (URL-decoded); 필수 |                              |
+| `epost.openapi.proxy.upstream.base-uri` | upstream 의 base URI (HTTP 만 지원)               | `http://openapi.epost.go.kr` |
+
+```yaml
+spring:
+  config:
+    import: classpath:epost-openapi-proxy-routes.yaml
+
+epost:
+  openapi:
+    proxy:
+      service-key: ${SERVICE_KEY} # URL-decoded
+```
+
+* 모든 route 에 `serviceKey` 파라미터가 (없는 경우에만) 추가된다. (`_AddRequestParameterIfNotPresent`)
+* `/postal/...` route 의 응답 캐싱을 원하면 `caffeine` 을 추가하고
+  `spring.cloud.gateway.server.webflux.filter.local-response-cache.enabled=true` 로 설정한다. (본 모듈에서 `caffeine` 은
+  `test` scope 이므로 전이되지 않는다.) `/api/...` 의 캐싱은 아래 [Caching](#caching) 참고.
+* `/api/...` endpoint 들은 내부적으로 자기 자신(`http://127.0.0.1:<port>/postal/...`)의 route 를 호출한다.
 * `openapi.epost.go.kr` 는 HTTP 만 지원한다 (HTTPS 불가).
+* wire logging 은 request line 의 `serviceKey` 를 그대로 노출하므로, development 에서만 켜고 로그 패턴에서 가리도록 한다.
+  (참고: [`src/test/resources/logback-test.xml`](src/test/resources/logback-test.xml))
+* actuator 의 gateway endpoint 를 노출할 경우 반드시 `management.endpoint.gateway.access=read-only` 로 설정한다.
+  (`unrestricted` 이면 `POST /actuator/gateway/routes` 로 `인증키`를 유출하는 route 를 추가할 수 있다.)
+
+### Caching
+
+`/api/...` endpoint 들의 upstream 응답 캐싱은 opt-in 이며, 모두 Spring 의 표준 방식으로 제어한다.
+
+* 켜기: 애플리케이션 class 에 `@EnableCaching` 을 추가한다.
+* provider 와 설정: 애플리케이션이 provider (Caffeine, Redis 등) 의존성을 추가하고 `spring.cache.*` 로 설정한다.
+  provider 없이 `@EnableCaching` 만 추가하면 Spring Boot 는 크기/만료 제한이 없는 `simple`(in-memory map) 을 사용하므로
+  반드시 provider 를 지정한다.
+* 끄기: `spring.cache.type=none` (또는 `@EnableCaching` 제거)
+* `/api` service 들은 `Mono` 를 반환하므로, provider 가 reactive (`Cache#retrieve`) 를 지원해야 한다. Caffeine 은
+  `spring.cache.caffeine.cache-mode=async` 가 필요하고, Redis 는 그대로 지원된다.
+* cache 이름은 service 별로 하나로 고정되어 있으며, 상수 클래스
+  [`ApiCacheNames`](src/main/java/com/github/jinahya/epost/openapi/proxy/web/bind/ApiCacheNames.java) 에 정의되어 있다.
+  애플리케이션은 문자열 대신 이 상수들을 참조한다.
+
+  | 상수                                               | 값                                                                  |
+  |--------------------------------------------------|--------------------------------------------------------------------|
+  | `CACHE_MANAGER`                                  | `cacheManager` (`/api` service 들이 사용하는 `CacheManager` bean 이름)       |
+  | `PREFIX`                                         | `epost-openapi-proxy.` (모든 cache 이름의 공통 prefix)                      |
+  | `DOWNLOAD_AREA_CODE_SERVICE`                     | `epost-openapi-proxy.download_area_code_service`                     |
+  | `RETRIEVE_ENG_ADDRESS_SERVICE`                   | `epost-openapi-proxy.retrieve_eng_address_service`                   |
+  | `RETRIEVE_NEW_ADRESS_AREA_CD_SEARCH_ALL_SERVICE` | `epost-openapi-proxy.retrieve_new_adress_area_cd_search_all_service` |
+  | `RETRIEVE_NEW_ADRESS_AREA_CD_SERVICE`            | `epost-openapi-proxy.retrieve_new_adress_area_cd_service`            |
+* `spring.cache.cache-names` 를 지정하면 `CacheManager` 는 나열된 cache 만 제공하므로, 지정할 경우 위 이름을 **모두** 나열한다.
+  (일부만 나열하면 나머지 service 호출 시 `Cannot find cache named ...` 로 실패한다.) 지정하지 않으면 사용 시 생성된다.
+* `spring.cache.*` 의 크기/만료 설정(`caffeine.spec`, `redis.time-to-live` 등)은 모든 cache 에 동일하게 적용된다.
+  cache 별로 다르게 하려면 애플리케이션이 표준 customizer 로 설정한다.
+* key 는 request 객체이며 (`serviceKey` 는 포함되지 않는다), 실패한 응답은 캐싱되지 않는다.
+* `/api` service 들은 이름이 `cacheManager`(Spring Boot 의 기본 이름, `ApiCacheNames.CACHE_MANAGER`)인 `CacheManager` 를
+  사용한다. 애플리케이션이 직접 `CacheManager` 를 정의하는 경우 이 이름을 사용한다.
+* `CacheManager` 가 둘 이상인 경우(예: gateway 의 `local-response-cache` 를 함께 켜면 `gatewayCacheManager` 가 추가된다),
+  Spring 은 `@EnableCaching` 시 기본 `CacheManager` 를 요구하므로, 애플리케이션이 `CachingConfigurer` 로 지정해야 한다.
+  (예시: [`com.mycompany.Application`](src/test/java/com/mycompany/Application.java))
+
+```java
+@Bean
+CachingConfigurer cachingConfigurer(
+        @Qualifier(ApiCacheNames.CACHE_MANAGER) final ObjectProvider<CacheManager> cacheManager) {
+    return new CachingConfigurer() {
+        @Override
+        public CacheManager cacheManager() {
+            return cacheManager.getObject();
+        }
+    };
+}
+```
+
+```yaml
+spring:
+  cache:
+    type: caffeine
+    caffeine:
+      cache-mode: async
+      spec: maximumSize=10000,expireAfterWrite=1h
+```
+
+cache 별 설정 예시 (Caffeine; async mode 이므로 `buildAsync()`)
+
+```java
+@Bean
+CacheManagerCustomizer<CaffeineCacheManager> epostOpenapiProxyCaches() {
+    return m -> m.registerCustomCache(
+            ApiCacheNames.DOWNLOAD_AREA_CODE_SERVICE,
+            Caffeine.newBuilder().maximumSize(100).expireAfterWrite(Duration.ofHours(24)).buildAsync()
+    );
+}
+```
+
+cache 별 설정 예시 (Redis)
+
+```java
+@Bean
+RedisCacheManagerBuilderCustomizer epostOpenapiProxyCaches() {
+    return b -> b.withCacheConfiguration(
+            ApiCacheNames.DOWNLOAD_AREA_CODE_SERVICE,
+            RedisCacheConfiguration.defaultCacheConfig().entryTtl(Duration.ofHours(24))
+    );
+}
+```
+
+전체 설정 예시는 [`src/test/resources/application.yaml`](src/test/resources/application.yaml) 를 참고한다.
+(profile 별 wire logging 설정은 [`application-development.yaml`](src/test/resources/application-development.yaml),
+[`application-production.yaml`](src/test/resources/application-production.yaml) 참고)
 
 ## How to build
 
@@ -109,9 +262,10 @@ $ SERVICE_KEY='...==' ./mvnw -Pfailsafe clean verify
 
 ---
 
-## How to run
+## How to run (for development)
 
-본 모듈은 `@SpringBootApplication` 으로 annotate 된 class 를 (`main`이 아닌) `test` 모듈에 포함하고 있다.
+본 모듈 자체는 실행할 수 없다. 개발/확인 용도로 `test` 소스에 샘플 애플리케이션(`com.mycompany.Application`)이 포함되어 있으며,
+이는 배포되는 jar 에 포함되지 않는다.
 
 아래와 같이 실행한 후 [Swagger UI](http://localhost:8080/swagger-ui.html) 를 열어서 확인한다.
 
@@ -121,7 +275,7 @@ $ SERVICE_KEY='...==' ./mvnw spring-boot:test-run
 
 ---
 
-## How to use / extend
+## Sample application
 
 See [epost-openapi-proxy-sample-application](https://github.com/onacit/epost-openapi-proxy-sample-application).
 

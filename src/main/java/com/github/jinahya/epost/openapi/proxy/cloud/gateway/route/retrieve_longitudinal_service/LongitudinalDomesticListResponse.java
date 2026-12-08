@@ -1,8 +1,8 @@
 package com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_longitudinal_service;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractPairedResponseType;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractType;
 import jakarta.validation.Valid;
@@ -74,7 +74,8 @@ public class LongitudinalDomesticListResponse
         @XmlTransient
         public LocalDate getDlvyDateAsLocalDate() {
             return Optional.ofNullable(getDlvyDate())
-                    .map(v -> java.time.LocalDate.parse(v.replace('.', '-'), DLVY_DATE_FORMATTER)) // spec table says yyyy.mm.dd
+                    .map(v -> java.time.LocalDate.parse(v.replace('.', '-'),
+                                                        DLVY_DATE_FORMATTER)) // spec table says yyyy.mm.dd
                     .orElse(null);
         }
 

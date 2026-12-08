@@ -1,5 +1,5 @@
 # Routes (and their common settings) of epost-openapi-proxy, shared by all profiles.
-# Imported by application-epost-openapi-proxy-development.yaml and application-epost-openapi-proxy-production.yaml.
+# Imported by the downstream application: spring.config.import: classpath:epost-openapi-proxy-routes.yaml
 #
 # The upstream (openapi.epost.go.kr) serves plain HTTP only; HTTPS is not available.
 spring:
@@ -13,38 +13,37 @@ spring:
           routes:
             # ----------------------------------------------------------------------------------- download_area_code_service
             - id: download_area_code_service # https://www.data.go.kr/data/15000302/openapi.do
-              uri: http://openapi.epost.go.kr
+              uri: ${epost.openapi.proxy.upstream.base-uri:http://openapi.epost.go.kr}
               predicates:
                 - Method=GET
                 - Path=/postal/downloadAreaCodeService/downloadAreaCodeService/{operation}
             # --------------------------------------------------------------------------------- retrieve_eng_address_service
             - id: retrieve_eng_address_service
-              uri: http://openapi.epost.go.kr
+              uri: ${epost.openapi.proxy.upstream.base-uri:http://openapi.epost.go.kr}
               predicates:
                 - Method=GET
                 - Path=/postal/retrieveEngAddressService/retrieveEngAddressService/{operation}
-              filters:
             # -------------------------------------------------------------------------------- retrieve_longitudinal_service
             - id: retrieve_longitudinal_service
-              uri: http://openapi.epost.go.kr
+              uri: ${epost.openapi.proxy.upstream.base-uri:http://openapi.epost.go.kr}
               predicates:
                 - Method=GET
                 - Path=/trace/retrieveLongitudinalService/retrieveLongitudinalService/{operation}
             # ------------------------------------------------------------------- retrieve_lot_number_adress_area_cd_service
             - id: retrieve_lot_number_adress_area_cd_service # https://www.data.go.kr/iim/api/selectAPIAcountView.do
-              uri: http://openapi.epost.go.kr
+              uri: ${epost.openapi.proxy.upstream.base-uri:http://openapi.epost.go.kr}
               predicates:
                 - Method=GET
                 - Path=/postal/retrieveLotNumberAdressAreaCdService/retrieveLotNumberAdressAreaCdService/{operation}
             # --------------------------------------------------------------- retrieve_new_adress_area_cd_search_all_service
             - id: retrieve_new_adress_area_cd_search_all_service
-              uri: http://openapi.epost.go.kr
+              uri: ${epost.openapi.proxy.upstream.base-uri:http://openapi.epost.go.kr}
               predicates:
                 - Method=GET
                 - Path=/postal/retrieveNewAdressAreaCdSearchAllService/retrieveNewAdressAreaCdSearchAllService/{operation}
             # -------------------------------------------------------------------------- retrieve_new_adress_area_cd_service
             - id: retrieve_new_adress_area_cd_service
-              uri: http://openapi.epost.go.kr
+              uri: ${epost.openapi.proxy.upstream.base-uri:http://openapi.epost.go.kr}
               predicates:
                 - Method=GET
                 - Path=/postal/retrieveNewAdressAreaCdService/retrieveNewAdressAreaCdService/{operation}
