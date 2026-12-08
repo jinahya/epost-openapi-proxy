@@ -26,6 +26,11 @@ spring:
     import: classpath:epost-openapi-proxy-routes.yaml # routes bundled in the module
   application:
     name: epost-openapi-proxy
+  cache: # effective with @EnableCaching on the application class
+    type: caffeine
+    caffeine:
+      cache-mode: async # required; the /api services return Mono
+      spec: maximumSize=1024,expireAfterWrite=1h
   webflux:
     problemdetails:
       enabled: true # RFC 9457 error bodies (e.g., UpstreamResponseException -> 502 with returnCode/errMsg)

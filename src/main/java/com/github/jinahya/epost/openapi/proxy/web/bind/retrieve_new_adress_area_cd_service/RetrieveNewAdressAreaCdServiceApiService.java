@@ -2,16 +2,20 @@ package com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_new_adress_area
 
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_new_adress_area_cd_service.NewAddressListAreaCdRequest;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_new_adress_area_cd_service.NewAddressListAreaCdResponse;
+import com.github.jinahya.epost.openapi.proxy.web.bind.ApiCacheNames;
 import com.github.jinahya.epost.openapi.proxy.web.bind._ApiService;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import reactor.core.publisher.Mono;
 
 @Validated
+@CacheConfig(cacheManager = ApiCacheNames.CACHE_MANAGER, cacheNames = ApiCacheNames.RETRIEVE_NEW_ADRESS_AREA_CD_SERVICE)
 @Service
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 @Slf4j
@@ -21,6 +25,7 @@ class RetrieveNewAdressAreaCdServiceApiService
     // ---------------------------------------------------------------------------------------------------- CONSTRUCTORS
 
     // -----------------------------------------------------------------------------------------------------------------
+    @Cacheable
     Mono<NewAddressListAreaCdResponse> exchange(@Valid final NewAddressListAreaCdRequest request) {
         return super.exchangeResponse(request);
     }
