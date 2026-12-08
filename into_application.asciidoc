@@ -1,0 +1,222 @@
+= Into an Application
+:toc:
+:toclevels: 2
+:icons: font
+:revdate: 2026-12-08
+
+Design notes for turning `epost-openapi-proxy` from a "library" into an extensible *application module*.
+No implementation yet; this document records decisions and open questions.
+
+An *application module* here means: the module provides the whole application (endpoints, routes, configuration,
+services), but not the application class nor the application properties. Downstream supplies its own
+`@SpringBootApplication` and `application.yaml`, includes this module, and configures and extends it.
+It is deliberately *not* a Spring Boot starter (no auto-configuration) and has no executable/server artifact of its own.
+
+== Background
+
+The project is currently packaged as a plain jar (no `@SpringBootApplication` in `src/main`, `spring-boot-maven-plugin`
+only in `<pluginManagement>`) and described as a library. However, it ships application-level concerns:
+
+* `@RestController`s with fixed request URIs (`/api/...`, from `__WebBindConstants.REQUEST_URI_API`).
+* A global `HalConfiguration` bean (`HateoasConfiguration`) that affects every HAL response in the host.
+* Gateway `default-filters` (`_AddRequestParameterIfNotPresent=ServiceKey, ...`, `AddResponseHeader=Vary, Accept`)
+  which apply to *all* routes of the host.
+* Activation by component-scanning the whole `com.github.jinahya.epost.openapi.proxy` package.
+
+These make it a host-less application rather than a library. The decision is to embrace that and make it a proper
+application module: keep the application-level parts, but make them configurable by the downstream application.
+
+== Goals
+
+. Application module: downstream provides the application class and properties; nothing else is required.
+. Extensible application properties (`epost.openapi.proxy.*`), defined by this module and set by downstream.
+. Application-level parts that affect the whole host (HAL configuration, gateway default filters, `/api` base path)
+  are property-driven.
+. Data propagation: fetched upstream data is published so that extenders can store it (e.g. into a DB).
+. Stored data can be read back by the application as cache-first or fallback lookup.
+
+== Non-goals (for now)
+
+* The application owning a database or a schema.
+* Guaranteed (at-least-once) delivery of propagated data. Best-effort only; an outbox can be considered later.
+* Propagation from the raw gateway path (`/postal/...`). See <<scope>>.
+
+== Application properties
+
+A single `@ConfigurationProperties("epost.openapi.proxy")` type, with `spring-boot-configuration-processor` for IDE
+metadata. Routes and controllers consume these instead of literals.
+
+.Sketch of the property layout
+[source,yaml]
+----
+epost:
+  openapi:
+    proxy:
+      service-key: ...                      # required
+      upstream:
+        base-uri: http://openapi.epost.go.kr  # currently hard-coded in each route
+      api:
+        base-path: /api                     # currently __WebBindConstants.REQUEST_URI_API
+      hal:
+        enabled: true                       # guards HateoasConfiguration
+      cache:
+        enabled: false                      # opt-in; see Caching
+      services:
+        retrieve-eng-address-service:
+          enabled: true
+          lookup-mode: none                 # none | first | fallback
+          cache:
+            enabled: true                   # effective only when epost.openapi.proxy.cache.enabled=true
+        retrieve-longitudinal-service:
+          enabled: true
+          lookup-mode: none
+          cache:
+            enabled: false                  # volatile data
+        # ... one entry per service
+----
+
+== Caching
+
+Caching is *opt-in* and provider-agnostic.
+
+* The application uses only Spring's cache abstraction (`CacheManager` / `Cache`). It does not choose or configure a
+  provider.
+* Downstream supplies the provider: Caffeine, Redis, JCache, etc., via dependencies and Spring Boot's
+  `spring.cache.*` properties or their own `CacheManager` bean.
+* Enabled by `epost.openapi.proxy.cache.enabled=true` (global switch, default `false`), then per service via
+  `epost.openapi.proxy.services.<service>.cache.enabled`.
+* When disabled, or when no `CacheManager` is available, behavior is unchanged: always call upstream.
+
+Details:
+
+* Cache names: one per service operation, with a predictable naming scheme (e.g.
+  `epost-openapi-proxy.retrieve_eng_address_service.getRoadEngList`) so downstream can configure TTL/size per name.
+* Cache keys: derived from the request parameters *excluding* `ServiceKey` and pagination-independent fields that
+  don't affect the response.
+* Reactive: responses are `Mono`s. Spring 6.1+ `@Cacheable` supports reactive return types only when the `Cache`
+  implements `retrieve(...)` (e.g. Caffeine in async mode, `CaffeineCacheManager#setAsyncCacheMode(true)`; Redis via
+  Spring Data Redis 3.2+). Alternatively, call `Cache#retrieve`/`put` programmatically in `_ApiService` and document
+  the requirement. Decision deferred to implementation; the contract for downstream is the same.
+* Only successful responses are cached (no upstream errors, no `UpstreamResponseException`).
+* Dependencies: `spring-boot-starter-cache` stays (abstraction only). The bundled `caffeine` (currently `runtime`)
+  should be removed or made `optional`/test-only, so the application doesn't impose a provider.
+
+Order of resolution in `_ApiService`:
+
+. Cache (if enabled) -- hit returns immediately.
+. Lookup SPI if `lookup-mode: first`.
+. Upstream.
+.. On success: put into cache (if enabled), publish `ApiResponseFetchedEvent`.
+.. On failure: lookup SPI if `lookup-mode: fallback`.
+
+Cache and lookup are complementary: the cache is short-lived and in front of everything; lookup is the extender's
+durable storage fed by the propagated events.
+
+== Data propagation
+
+=== Mechanism
+
+Plain Spring application events. After each successful upstream exchange, `_ApiService` publishes an event; extenders
+add listeners (`@EventListener`) and do whatever they want, typically persisting the data.
+
+=== Event shape
+
+A generic event, e.g. `ApiResponseFetchedEvent<REQ, RES>`, carrying:
+
+* service id and operation (e.g. `retrieve_eng_address_service` / `getRoadEngList`)
+* the request instance -- *with `ServiceKey` removed*; it must never reach listeners
+* the typed response instance
+* fetched timestamp
+* (optional) correlation id
+
+The event implements `ResolvableTypeProvider` so listeners can subscribe by generic type, e.g. only
+`ApiResponseFetchedEvent<?, RoadEngListResponse>`.
+
+=== Threading
+
+`ApplicationEventPublisher#publishEvent` is synchronous by default: listeners run on the publishing thread, which here
+is a Netty event-loop thread. A blocking listener (JDBC, etc.) would stall the proxy.
+
+Decision:
+
+* Publish off the event loop (e.g. on `Schedulers.boundedElastic()`), never inline in the response pipeline.
+* Document the listener contract: listeners must be non-blocking or `@Async`.
+* Not chosen: replacing the global `ApplicationEventMulticaster` with an async one, since it also makes Spring's own
+  internal listeners async.
+
+Propagation never affects the client response: listener failures are logged and swallowed.
+
+== Reading stored data back
+
+Events are one-way, so the read side is a small optional SPI, e.g. `ApiResponseLookup`, resolved through
+`ObjectProvider` (zero or more implementations; absent means no behavior change).
+
+Per-service `lookup-mode`:
+
+[cols="1,3"]
+|===
+| Mode | Behavior
+
+| `none`
+| Always call upstream (default).
+
+| `first`
+| Ask lookups first; call upstream only on a miss. Effectively a cache backed by the extender's storage.
+
+| `fallback`
+| Call upstream; ask lookups only when upstream fails (timeout, 5xx, `UpstreamResponseException`).
+  Useful since `openapi.epost.go.kr` is plain HTTP and not always reliable.
+|===
+
+Freshness (TTL, staleness) is the lookup implementation's responsibility, since it owns the storage.
+
+Suggested defaults per dataset (guidance for extenders, not enforced):
+
+* Area code downloads (`download_area_code_service`): bulk and rarely changed; good for persistence and `first`.
+* Address lookups: stable; `first` or `fallback`.
+* Delivery tracking (`retrieve_longitudinal_service`): volatile; `none` or `fallback` only.
+
+== Downstream usage
+
+Downstream is a Spring Boot (WebFlux) application that:
+
+. Depends on this module (plain jar; this module has no `main` and is not repackaged).
+. Provides its own `@SpringBootApplication` class and includes this module's beans -- by component-scanning
+  `com.github.jinahya.epost.openapi.proxy` (marker class `NoOp`), as today. Optionally, a single entry-point
+  configuration class could be offered for `@Import`, instead of a package scan.
+. Provides its own `application.yaml` with `epost.openapi.proxy.*` (at least `service-key`) and, if wanted,
+  `spring.cache.*`.
+. Extends as needed, with ordinary beans in its own code:
+** `@EventListener` for `ApiResponseFetchedEvent` (store fetched data),
+** `ApiResponseLookup` implementations (read stored data back),
+** a `CacheManager` (opt-in caching).
+
+No plugin mechanism (`PropertiesLauncher`, `loader.path`) and no auto-configuration: downstream's own application
+context is the extension point.
+
+=== Bundled resources
+
+The module currently ships `application-epost-openapi-proxy-{development,production}.yaml` and
+`epost-openapi-proxy-routes.yaml`. Since downstream owns the application properties:
+
+* Routes stay in `epost-openapi-proxy-routes.yaml`, imported by downstream (`spring.config.import`), or by the
+  module itself; to be decided.
+* The profile-specific `application-*.yaml` files are examples rather than defaults; consider moving them to
+  documentation or test resources.
+
+[[scope]]
+== Scope
+
+Propagation and lookup hook into the typed `/api` path at `_ApiService`, where request/response objects already exist.
+
+The raw gateway path (`/postal/...`) stays a pure pass-through. Covering it would require a response-body capturing
+filter (buffering + XML parsing), with its own cost; deferred.
+
+== Open questions
+
+* Caching: declarative `@Cacheable` (needs `retrieve` support in the provider) vs. programmatic `Cache` access?
+* Should responses served from cache or lookup also publish events? (Probably not, to avoid re-storing.)
+* Should the event also carry the raw upstream XML body?
+* Inclusion: package scan (`NoOp`) only, or also a single `@Import`-able configuration class?
+* Routes import: by downstream (`spring.config.import`) or by the module itself?
+* Keep the gateway `default-filters`, or move `ServiceKey` injection to each route?
