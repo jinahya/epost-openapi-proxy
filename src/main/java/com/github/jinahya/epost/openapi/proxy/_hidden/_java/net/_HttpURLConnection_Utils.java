@@ -2,10 +2,10 @@ package com.github.jinahya.epost.openapi.proxy._hidden._java.net;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.net.URLConnection;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.Objects;
@@ -69,7 +69,7 @@ public final class _HttpURLConnection_Utils {
                         throw new IOException("unexpected response code: " + responseCode + " for " + url);
                     }
                 }
-                return copy(connection.getInputStream(), target);
+                return copy(connection, target);
             } catch (final URISyntaxException urise) {
                 throw new IOException("failed to resolve a redirect location from " + url, urise);
             } finally {
@@ -80,13 +80,18 @@ public final class _HttpURLConnection_Utils {
         }
     }
 
-    private static long copy(final InputStream stream, final File target) throws IOException {
+    private static long copy(final URLConnection connection, final File target) throws IOException {
         final var directory = target.getAbsoluteFile().getParentFile().toPath();
         final var temporary = Files.createTempFile(directory, target.getName(), ".tmp");
         try {
             final long bytes;
-            try (var input = stream) {
+            final long expectedBytes;
+            try (var input = connection.getInputStream()) {
+                expectedBytes = connection.getContentLengthLong();
                 bytes = Files.copy(input, temporary, StandardCopyOption.REPLACE_EXISTING);
+            }
+            if (expectedBytes >= 0 && bytes != expectedBytes) {
+                throw new IOException("expected " + expectedBytes + " bytes, received " + bytes);
             }
             Files.move(temporary, target.toPath(), StandardCopyOption.REPLACE_EXISTING);
             return bytes;

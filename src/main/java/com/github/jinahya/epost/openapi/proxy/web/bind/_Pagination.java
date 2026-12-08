@@ -18,7 +18,7 @@ import java.util.function.IntFunction;
 /**
  * Reads all pages of a paginated upstream operation.
  * <p>
- * The first page tells the number of pages ({@code totalCount / countPerPage}, or {@code totalPage}); the rest are
+ * The first page tells the number of pages ({@code totalPage}, or {@code totalCount / countPerPage}); the rest are
  * requested, in order, with a bounded concurrency, and never beyond {@link #MAX_PAGES}. Each page uses its own request
  * instance. An upstream "no results" ({@value #RETURN_CODE_NO_RESULTS}) answer yields an empty flux; any other failure
  * is propagated (instead of silently truncating the result).
@@ -71,43 +71,51 @@ public final class _Pagination {
         Objects.requireNonNull(requestForPage, "requestForPage is null");
         Objects.requireNonNull(exchange, "exchange is null");
         Objects.requireNonNull(items, "items is null");
-        final REQUEST first = requestForPage.apply(1);
         final Function<RESPONSE, List<ITEM>> itemsOf = r -> Objects.requireNonNullElse(items.apply(r), List.of());
-        return exchange.apply(first)
-                .onErrorResume(
-                        UpstreamResponseException.class,
-                        e -> RETURN_CODE_NO_RESULTS.equals(e.getReturnCode()) ? Mono.empty() : Mono.error(e)
-                )
-                .flatMapMany(r -> {
-                    final var pages = pages(r.getCmmMsgHeader(), first.getCountPerPage());
-                    if (pages > MAX_PAGES) {
-                        log.warn("truncating {} pages to {}; request: {}", pages, MAX_PAGES, first);
-                    }
-                    final var head = Flux.fromIterable(itemsOf.apply(r));
-                    if (pages <= 1) {
-                        return head;
-                    }
-                    return head.concatWith(
-                            Flux.range(2, Math.min(pages, MAX_PAGES) - 1)
-                                    .flatMapSequential(p -> exchange.apply(requestForPage.apply(p)), CONCURRENCY)
-                                    .flatMapIterable(itemsOf)
-                    );
-                });
+        return Flux.defer(() -> {
+            final REQUEST first = requestForPage.apply(1);
+            return exchange.apply(first)
+                    .onErrorResume(
+                            UpstreamResponseException.class,
+                            e -> RETURN_CODE_NO_RESULTS.equals(e.getReturnCode()) ? Mono.empty() : Mono.error(e)
+                    )
+                    .flatMapMany(r -> {
+                        final var pages = pages(r.getCmmMsgHeader(), first.getCountPerPage());
+                        if (pages > MAX_PAGES) {
+                            log.warn("truncating {} pages to {}; request: {}", pages, MAX_PAGES, first);
+                        }
+                        final var head = Flux.fromIterable(itemsOf.apply(r));
+                        if (pages <= 1) {
+                            return head;
+                        }
+                        return head.concatWith(
+                                Flux.range(2, Math.min(pages, MAX_PAGES) - 1)
+                                        .flatMapSequential(p -> exchange.apply(requestForPage.apply(p)), CONCURRENCY)
+                                        .flatMapIterable(itemsOf)
+                        );
+                    });
+        });
     }
 
     /**
      * Returns the number of pages specified by the first page's header.
      */
-    static int pages(final @Nullable CmmMsgHeader header, final @Nullable Integer countPerPage) {
+    static int pages(final @Nullable CmmMsgHeader header, final @Nullable Integer requestedCountPerPage) {
         if (header == null) {
             return 1;
         }
+        final var totalPage = header.getTotalPage();
+        if (totalPage != null && totalPage > 0) {
+            return totalPage;
+        }
         final var totalCount = header.getTotalCount();
+        final var reportedCountPerPage = header.getCountPerPage();
+        final var countPerPage = reportedCountPerPage != null && reportedCountPerPage > 0
+                ? reportedCountPerPage : requestedCountPerPage;
         if (totalCount != null && countPerPage != null && countPerPage > 0) {
             return Math.max(1, Math.ceilDiv(totalCount, countPerPage));
         }
-        final var totalPage = header.getTotalPage();
-        return (totalPage != null && totalPage > 0) ? totalPage : 1;
+        return 1;
     }
 
     private _Pagination() {

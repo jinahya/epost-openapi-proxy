@@ -2,12 +2,10 @@ package com.github.jinahya.epost.openapi.proxy.cloud.gateway.route;
 
 import nl.jqno.equalsverifier.api.SingleTypeEqualsVerifierApi;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
 
 import java.util.Map;
 
 @DisplayName("CmmMsgHeader")
-@Nested
 class CmmMsgHeaderTest
         extends AbstractTypeTest<CmmMsgHeader> {
 

@@ -23,7 +23,6 @@ spring:
               predicates:
                 - Method=GET
                 - Path=/postal/retrieveEngAddressService/retrieveEngAddressService/{operation}
-              filters:
             # -------------------------------------------------------------------------------- retrieve_longitudinal_service
             - id: retrieve_longitudinal_service
               uri: http://openapi.epost.go.kr

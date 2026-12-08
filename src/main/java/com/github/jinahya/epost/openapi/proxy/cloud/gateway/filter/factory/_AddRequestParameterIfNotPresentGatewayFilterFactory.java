@@ -4,8 +4,8 @@ import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractNameValueGatewayFilterFactory;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
-import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
@@ -42,8 +42,10 @@ class _AddRequestParameterIfNotPresentGatewayFilterFactory
             }
             final var uri = request.getURI();
             final var raw = uri.getRawQuery();
-            final var query = (raw == null || raw.isEmpty()) ? param : raw + '&' + param;
-            final var newUri = UriComponentsBuilder.fromUri(uri).replaceQuery(query).build(true).toUri();
+            final var delimiter = raw == null ? "?" : raw.isEmpty() ? "" : "&";
+            final var uriText = uri.toString();
+            final int end = uri.getRawFragment() == null ? uriText.length() : uriText.indexOf('#');
+            final var newUri = URI.create(uriText.substring(0, end) + delimiter + param + uriText.substring(end));
             return chain.filter(exchange.mutate().request(request.mutate().uri(newUri).build()).build());
         };
     }

@@ -24,11 +24,15 @@ import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
 import org.springframework.mock.web.server.MockServerWebExchange;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
+import reactor.test.StepVerifier;
+
+import java.util.List;
 
 import static com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractTypeUtils.unmarshalNoNamespacedInstance;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REQUEST_URI_CITIES;
@@ -41,6 +45,7 @@ import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_addre
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REQUEST_URI_ROAD_ADDRESSES;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REQUEST_URI_STATE;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REQUEST_URI_STATES;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.notNull;
 import static org.mockito.Mockito.when;
 
@@ -163,6 +168,24 @@ class RetrieveEngAddressServiceApiController_SpringBootTest
         // -------------------------------------------------------------------------------------------------------- then
         result.doOnNext(this::validate)
                 .block();
+    }
+
+    @Test
+    void stateLookupHandlesDuplicatesAndMissingNames() {
+        final var state = new StateEngListResponse.StateEngList();
+        state.setStateEngName(STATE_NAME);
+        final var response = new StateEngListResponse();
+        response.setStateEngList(List.of(new StateEngListResponse.StateEngList(), state, state));
+        when(serviceInstance().exchange(notNull(StateEngListRequest.class))).thenReturn(Mono.just(response));
+
+        final var found = MockServerWebExchange.from(MockServerHttpRequest.get(REQUEST_URI_STATE, STATE_NAME));
+        StepVerifier.create(controllerInstance().readState(found, STATE_NAME))
+                .assertNext(model -> assertThat(model.getContent()).isSameAs(state))
+                .verifyComplete();
+
+        final var missing = MockServerWebExchange.from(MockServerHttpRequest.get(REQUEST_URI_STATE, "missing"));
+        StepVerifier.create(controllerInstance().readState(missing, "missing")).verifyComplete();
+        assertThat(missing.getResponse().getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
     // ----------------------------------------------------------------------------------------- /.../{stateName}/cities

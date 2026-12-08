@@ -9,7 +9,9 @@ import lombok.Setter;
 import lombok.ToString;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriBuilder;
 import reactor.core.publisher.Mono;
 
@@ -76,21 +78,19 @@ public abstract class AbstractRequestType<SELF extends AbstractRequestType<SELF>
                                                                 final Class<T> responseType) {
         Objects.requireNonNull(webClient, "webClient is null");
         Objects.requireNonNull(responseType, "responseType is null");
-        @SuppressWarnings({"unchecked"})
-        final var self = (SELF) this;
         return webClient
                 .method(httpMethod)
-                .uri(b -> {
-                    uriConfigurer.accept(self, b);
-                    return b.build();
-                })
+                .uri(this::buildUri)
                 .headers(headersConfigurer)
                 .exchangeToMono(r -> r.statusCode().is2xxSuccessful()
                         ? r.bodyToMono(responseType).map(AbstractResponseType::get)
                         : r.createError())
+                .switchIfEmpty(Mono.error(() -> new ResponseStatusException(
+                        HttpStatus.BAD_GATEWAY, "empty upstream response")))
                 .handle((r, s) -> {
                     final var cmmMsgHeader = r.getCmmMsgHeader();
-                    if (cmmMsgHeader == null || !cmmMsgHeader.isSucceeded()) {
+                    if (cmmMsgHeader == null || !cmmMsgHeader.isSucceeded()
+                            || (cmmMsgHeader.getReturnCode() != null && !cmmMsgHeader.isReturnCodeSuccessful())) {
                         s.error(new UpstreamResponseException(r));
                     } else {
                         s.next(r);
@@ -166,7 +166,16 @@ public abstract class AbstractRequestType<SELF extends AbstractRequestType<SELF>
     }
 
     public URI buildUri(final UriBuilder builder) {
-        return configureUri(builder).build();
+        final var uri = configureUri(builder).build();
+        final var query = uri.getRawQuery();
+        if (query == null || query.indexOf('+') < 0) {
+            return uri;
+        }
+        // Form-style query decoders interpret a literal plus as a space.
+        final var value = uri.toString();
+        final int queryStart = value.indexOf('?') + 1;
+        return URI.create(value.substring(0, queryStart)
+                + query.replace("+", "%2B") + value.substring(queryStart + query.length()));
     }
 
     // ----------------------------------------------------------------------------------------------- headersConfigurer
@@ -176,6 +185,7 @@ public abstract class AbstractRequestType<SELF extends AbstractRequestType<SELF>
 
     // -----------------------------------------------------------------------------------------------------------------
     @Schema(hidden = true)
+    @ToString.Exclude
     private String serviceKey;
 
     // -----------------------------------------------------------------------------------------------------------------
@@ -204,7 +214,7 @@ public abstract class AbstractRequestType<SELF extends AbstractRequestType<SELF>
 
     /**
      * Restores the (non-serializable) configurers, which are not part of the serialized form, from a new instance of
-     * this object's class; a custom {@code headersConfigurer} set on the original object is not restored.
+     * this object's class. Custom URI and header configurers apply to the original instance only.
      */
     @Serial
     private void readObject(final ObjectInputStream input) throws IOException, ClassNotFoundException {
