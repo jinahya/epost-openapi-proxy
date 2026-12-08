@@ -112,20 +112,19 @@ public class Application {
 
 ### Configuration
 
-route 정의는 jar 에 포함된 설정 파일을 import 하여 사용한다.
+route 정의는 jar 에 포함된 설정 파일을 import 하여 사용한다. 그 외 application properties (profile, wire logging 등)는
+애플리케이션이 직접 정의한다.
 
-| resource                                            | description                                     |
-|-----------------------------------------------------|-------------------------------------------------|
-| `epost-openapi-proxy-routes.yaml`                   | 모든 route 와 공통 `default-filters` (profile 무관)     |
-| `application-epost-openapi-proxy-development.yaml`  | routes import + wire logging (`wiretap`) 켬      |
-| `application-epost-openapi-proxy-production.yaml`   | routes import + wire logging (`wiretap`) 끔      |
+| resource                          | description                                 |
+|-----------------------------------|---------------------------------------------|
+| `epost-openapi-proxy-routes.yaml` | 모든 route 와 공통 `default-filters` (profile 무관) |
 
-애플리케이션의 설정에서 위 파일 중 하나를 import 하고, `인증키`를 `epost.openapi.proxy.service-key` 로 지정한다.
+애플리케이션의 설정에서 위 파일을 import 하고, `인증키`를 `epost.openapi.proxy.service-key` 로 지정한다.
 
 ```yaml
 spring:
   config:
-    import: classpath:application-epost-openapi-proxy-production.yaml
+    import: classpath:epost-openapi-proxy-routes.yaml
 
 epost:
   openapi:
@@ -145,6 +144,8 @@ epost:
   (`unrestricted` 이면 `POST /actuator/gateway/routes` 로 `인증키`를 유출하는 route 를 추가할 수 있다.)
 
 전체 설정 예시는 [`src/test/resources/application.yaml`](src/test/resources/application.yaml) 를 참고한다.
+(profile 별 wire logging 설정은 [`application-development.yaml`](src/test/resources/application-development.yaml),
+[`application-production.yaml`](src/test/resources/application-production.yaml) 참고)
 
 ## How to build
 

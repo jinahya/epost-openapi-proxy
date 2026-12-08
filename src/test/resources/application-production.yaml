@@ -1,3 +1,10 @@
+# Production settings (wire logging); routes are imported by application.yaml.
 spring:
-  config:
-    import: classpath:application-epost-openapi-proxy-production.yaml
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            wiretap: false
+          httpserver:
+            wiretap: false

@@ -12,6 +12,10 @@ services), but not the application class nor the application properties. Downstr
 `@SpringBootApplication` and `application.yaml`, includes this module, and configures and extends it.
 It is deliberately *not* a Spring Boot starter (no auto-configuration) and has no executable/server artifact of its own.
 
+The module is *wrapped*, not embedded: the downstream application is a dedicated proxy application, not an existing
+application with its own endpoints that also hosts this module. Consequently, the module may own the whole
+application's web space and global configuration (`/api`, HAL configuration, gateway `default-filters`).
+
 == Background
 
 The project is currently packaged as a plain jar (no `@SpringBootApplication` in `src/main`, `spring-boot-maven-plugin`
@@ -30,8 +34,6 @@ application module: keep the application-level parts, but make them configurable
 
 . Application module: downstream provides the application class and properties; nothing else is required.
 . Extensible application properties (`epost.openapi.proxy.*`), defined by this module and set by downstream.
-. Application-level parts that affect the whole host (HAL configuration, gateway default filters, `/api` base path)
-  are property-driven.
 . Data propagation: fetched upstream data is published so that extenders can store it (e.g. into a DB).
 . Stored data can be read back by the application as cache-first or fallback lookup.
 
@@ -55,10 +57,6 @@ epost:
       service-key: ...                      # required
       upstream:
         base-uri: http://openapi.epost.go.kr  # currently hard-coded in each route
-      api:
-        base-path: /api                     # currently __WebBindConstants.REQUEST_URI_API
-      hal:
-        enabled: true                       # guards HateoasConfiguration
       cache:
         enabled: false                      # opt-in; see Caching
       services:
@@ -74,6 +72,10 @@ epost:
             enabled: false                  # volatile data
         # ... one entry per service
 ----
+
+Not configurable, by design (see the wrapping note above): the `/api` base path
+(`__WebBindConstants.REQUEST_URI_API`), the HAL configuration (`HateoasConfiguration`), and the gateway
+`default-filters`.
 
 == Caching
 
@@ -181,7 +183,8 @@ Suggested defaults per dataset (guidance for extenders, not enforced):
 Downstream is a Spring Boot (WebFlux) application that:
 
 . Depends on this module (plain jar; this module has no `main` and is not repackaged).
-. Provides its own `@SpringBootApplication` class and includes this module's beans -- by component-scanning
+. Provides its own `@SpringBootApplication` class (a thin wrapper; the application is dedicated to this module) and
+  includes this module's beans -- by component-scanning
   `com.github.jinahya.epost.openapi.proxy` (marker class `NoOp`), as today. Optionally, a single entry-point
   configuration class could be offered for `@Import`, instead of a package scan.
 . Provides its own `application.yaml` with `epost.openapi.proxy.*` (at least `service-key`) and, if wanted,
@@ -196,13 +199,14 @@ context is the extension point.
 
 === Bundled resources
 
-The module currently ships `application-epost-openapi-proxy-{development,production}.yaml` and
-`epost-openapi-proxy-routes.yaml`. Since downstream owns the application properties:
+Since downstream owns the application properties, the module ships only `epost-openapi-proxy-routes.yaml`.
 
-* Routes stay in `epost-openapi-proxy-routes.yaml`, imported by downstream (`spring.config.import`), or by the
-  module itself; to be decided.
-* The profile-specific `application-*.yaml` files are examples rather than defaults; consider moving them to
-  documentation or test resources.
+* *Done*: the former `application-epost-openapi-proxy-{development,production}.yaml` (routes import + wiretap on/off)
+  moved to test resources, folded into `application-{development,production}.yaml`.
+* Downstream imports the routes explicitly: `spring.config.import: classpath:epost-openapi-proxy-routes.yaml`
+  (the test `application.yaml` does so).
+* Later (optional): define routes in Java (`RouteLocator` bean) driven by `epost.openapi.proxy.*`, removing the
+  import.
 
 [[scope]]
 == Scope
@@ -218,5 +222,3 @@ filter (buffering + XML parsing), with its own cost; deferred.
 * Should responses served from cache or lookup also publish events? (Probably not, to avoid re-storing.)
 * Should the event also carry the raw upstream XML body?
 * Inclusion: package scan (`NoOp`) only, or also a single `@Import`-able configuration class?
-* Routes import: by downstream (`spring.config.import`) or by the module itself?
-* Keep the gateway `default-filters`, or move `ServiceKey` injection to each route?

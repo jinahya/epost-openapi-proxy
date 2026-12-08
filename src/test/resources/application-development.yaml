@@ -1,3 +1,12 @@
+# Development settings (wire logging); routes are imported by application.yaml.
 spring:
-  config:
-    import: classpath:application-epost-openapi-proxy-development.yaml
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # wire logging (development only); request lines include the service key, which the bundled logback
+          # patterns mask
+          httpclient:
+            wiretap: true
+          httpserver:
+            wiretap: true

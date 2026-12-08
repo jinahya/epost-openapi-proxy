@@ -22,6 +22,8 @@ management:
 # https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway/gatewayfilter-factories/local-cache-response-filter.html
 # https://cloud.spring.io/spring-cloud-gateway/reference/html/appendix.html#common-application-properties
 spring:
+  config:
+    import: classpath:epost-openapi-proxy-routes.yaml # routes bundled in the module
   application:
     name: epost-openapi-proxy
   webflux:
@@ -43,7 +45,7 @@ spring:
             # https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway/http-timeouts-configuration.html
             connect-timeout: 1024  # connect-timeout must be specified in milliseconds.
             response-timeout: PT8S # response-timeout must be specified as a java.time.Duration
-            # wiretap: see application-epost-openapi-proxy-development.yaml (dev only)
+            # wiretap: see application-development.yaml (dev only)
   #  main:
   #    allow-circular-references: true
   profiles:

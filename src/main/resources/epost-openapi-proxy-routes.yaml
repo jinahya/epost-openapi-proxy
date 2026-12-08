@@ -1,5 +1,5 @@
 # Routes (and their common settings) of epost-openapi-proxy, shared by all profiles.
-# Imported by application-epost-openapi-proxy-development.yaml and application-epost-openapi-proxy-production.yaml.
+# Imported by the downstream application: spring.config.import: classpath:epost-openapi-proxy-routes.yaml
 #
 # The upstream (openapi.epost.go.kr) serves plain HTTP only; HTTPS is not available.
 spring:
