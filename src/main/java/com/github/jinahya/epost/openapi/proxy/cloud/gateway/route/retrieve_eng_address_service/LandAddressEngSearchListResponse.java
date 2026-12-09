@@ -13,6 +13,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
+import tools.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
 
 import java.io.Serial;
 import java.util.List;
@@ -76,5 +77,6 @@ public class LandAddressEngSearchListResponse
     // -----------------------------------------------------------------------------------------------------------------
     @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
     @JsonProperty(NAME_LAND_ADDRESS_ENG_SEARCH_LIST)
+    @JacksonXmlElementWrapper(useWrapping = false) // repeated elements, not wrapped
     private List<@Valid @NotNull LandAddressEngSearchList> landAddressEngSearchList;
 }

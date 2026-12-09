@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import org.jspecify.annotations.Nullable;
+import tools.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
 
 import java.io.Serial;
 import java.time.LocalDate;
@@ -197,5 +198,6 @@ public class LongitudinalDomesticListResponse
 
     @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
     @JsonProperty(NAME_LONGITUDINAL_DOMESTIC_LIST)
+    @JacksonXmlElementWrapper(useWrapping = false) // repeated elements, not wrapped
     private List<@Valid @NotNull LongitudinalDomesticList> longitudinalDomesticList;
 }

@@ -161,6 +161,20 @@ class XmlFixturesTest {
         assertThat(Objects.requireNonNull(actual)).isEqualTo(expected);
     }
 
+    @DisplayName("a default XmlMapper, and Spring's default JacksonXmlDecoder, read the same as XML_MAPPER")
+    @ParameterizedTest(name = "{0} -> {1}")
+    @MethodSource("fixtures")
+    void defaults(final String name, final Class<?> clazz, final byte[] xml) {
+        // e.g. a downstream WebClient with default codecs; the models must not depend on XML_MAPPER's settings
+        final var expected = AbstractTypeUtils.XML_MAPPER.readValue(xml, clazz);
+        assertThat(new tools.jackson.dataformat.xml.XmlMapper().readValue(xml, clazz)).isEqualTo(expected);
+        final var type = ResolvableType.forClass(clazz);
+        final var actual = new org.springframework.http.codec.xml.JacksonXmlDecoder().decodeToMono(
+                Mono.just(DefaultDataBufferFactory.sharedInstance.wrap(xml)), type, MediaType.APPLICATION_XML, null
+        ).block();
+        assertThat(Objects.requireNonNull(actual)).isEqualTo(expected);
+    }
+
     @DisplayName("XML_MAPPER does not resolve external entities")
     @Test
     void xxe() {
