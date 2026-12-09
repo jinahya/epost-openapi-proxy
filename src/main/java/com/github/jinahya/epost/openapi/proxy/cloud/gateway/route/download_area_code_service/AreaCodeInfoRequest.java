@@ -3,8 +3,6 @@ package com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.download_area
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractPairedRequestType;
 import jakarta.validation.constraints.NotNull;
-import jakarta.xml.bind.annotation.XmlEnum;
-import jakarta.xml.bind.annotation.XmlEnumValue;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -47,8 +45,6 @@ public class AreaCodeInfoRequest
      * 사서함 주소. The value is {@value}.
      */
     public static final String DWLD_SE_4 = "4";
-
-    @XmlEnum(String.class)
     @SuppressWarnings({
             "java:S115" // _1(...)
     })
@@ -57,25 +53,21 @@ public class AreaCodeInfoRequest
         /**
          * 우편번호 전체.
          */
-        @XmlEnumValue(DWLD_SE_1)
         _1(DWLD_SE_1),
 
         /**
          * 우편번호 변경분.
          */
-        @XmlEnumValue(DWLD_SE_2)
         _2(DWLD_SE_2),
 
         /**
          * 범위 주소.
          */
-        @XmlEnumValue(DWLD_SE_3)
         _3(DWLD_SE_3),
 
         /**
          * 사서함 주소.
          */
-        @XmlEnumValue(DWLD_SE_4)
         _4(DWLD_SE_4);
 
         // -------------------------------------------------------------------------------------------------------------

@@ -2,8 +2,6 @@ package com.github.jinahya.epost.openapi.proxy.cloud.gateway.route;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
-import jakarta.xml.bind.annotation.XmlAccessType;
-import jakarta.xml.bind.annotation.XmlAccessorType;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,8 +10,6 @@ import lombok.ToString;
 import java.io.Serial;
 
 // -----------------------------------------------------------------------------------------------------------------
-
-@XmlAccessorType(XmlAccessType.FIELD)
 @Setter
 @Getter
 @EqualsAndHashCode(callSuper = true)

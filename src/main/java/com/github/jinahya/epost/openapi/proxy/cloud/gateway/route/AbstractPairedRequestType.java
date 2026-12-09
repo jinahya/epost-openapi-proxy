@@ -1,7 +1,6 @@
 package com.github.jinahya.epost.openapi.proxy.cloud.gateway.route;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.xml.bind.annotation.XmlTransient;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -58,7 +57,6 @@ public abstract class AbstractPairedRequestType<
 
     // -----------------------------------------------------------------------------------------------------------------
     @JsonIgnore
-    @XmlTransient
     @EqualsAndHashCode.Exclude
     private final Class<RESPONSE> responseClass;
 }

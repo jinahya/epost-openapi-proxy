@@ -10,8 +10,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import jakarta.xml.bind.annotation.XmlEnum;
-import jakarta.xml.bind.annotation.XmlEnumValue;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -42,25 +40,21 @@ public class NewAddressListAreaCdRequest
     public static final String SEARCH_SE_POST = "post";
 
     @Schema(enumAsRef = true)
-    @XmlEnum(String.class)
     public enum SearchSe {
 
         /**
          * 동(읍/면)명.
          */
-        @XmlEnumValue(SEARCH_SE_DONG)
         DONG(SEARCH_SE_DONG),
 
         /**
          * 도로명; documented as the default, though the upstream treats an omitted {@code searchSe} as {@code dong}.
          */
-        @XmlEnumValue(SEARCH_SE_ROAD)
         ROAD(SEARCH_SE_ROAD),
 
         /**
          * 우편번호
          */
-        @XmlEnumValue(SEARCH_SE_POST)
         POST(SEARCH_SE_POST);
 
         // -------------------------------------------------------------------------------------------------------------

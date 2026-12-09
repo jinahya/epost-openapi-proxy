@@ -126,11 +126,6 @@
       <artifactId>caffeine</artifactId>
       <scope>test</scope><!-- the cache provider is downstream's choice -->
     </dependency>
-    <dependency>
-      <groupId>org.glassfish.jaxb</groupId>
-      <artifactId>jaxb-runtime</artifactId><!-- version managed by spring-boot-dependencies -->
-      <scope>test</scope><!-- reference reader in JacksonXmlVsJaxbTest; XML is read with Jackson -->
-    </dependency>
     <dependency><!-- https://github.com/netty/netty/issues/12582 -->
       <groupId>io.netty</groupId>
       <artifactId>netty-resolver-dns-native-macos</artifactId>
@@ -151,11 +146,6 @@
     <dependency>
       <groupId>jakarta.validation</groupId>
       <artifactId>jakarta.validation-api</artifactId>
-      <scope>provided</scope>
-    </dependency>
-    <dependency>
-      <groupId>jakarta.xml.bind</groupId>
-      <artifactId>jakarta.xml.bind-api</artifactId>
       <scope>provided</scope>
     </dependency>
     <dependency>

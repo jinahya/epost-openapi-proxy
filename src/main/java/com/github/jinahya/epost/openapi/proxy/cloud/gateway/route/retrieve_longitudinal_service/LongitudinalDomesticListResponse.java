@@ -7,9 +7,6 @@ import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractPaired
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import jakarta.xml.bind.annotation.XmlElement;
-import jakarta.xml.bind.annotation.XmlRootElement;
-import jakarta.xml.bind.annotation.XmlTransient;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -24,8 +21,6 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
-
-@XmlRootElement(name = LongitudinalDomesticListResponse.ROOT_NAME)
 @Setter
 @Getter
 @ToString(callSuper = true)
@@ -71,7 +66,6 @@ public class LongitudinalDomesticListResponse
 
         // ----------------------------------------------------------------------------------------- dlvyDateAsLocalDate
         @JsonIgnore
-        @XmlTransient
         public LocalDate getDlvyDateAsLocalDate() {
             return Optional.ofNullable(getDlvyDate())
                     .map(v -> java.time.LocalDate.parse(v.replace('.', '-'),
@@ -94,7 +88,6 @@ public class LongitudinalDomesticListResponse
 
         // ----------------------------------------------------------------------------------------- dlvyTimeAsLocalTime
         @JsonIgnore
-        @XmlTransient
         public LocalTime getDlvyTimeAsLocalTime() {
             return Optional.ofNullable(getDlvyTime())
                     .map(v -> LocalTime.parse(v, DLVY_TIME_FORMATTER))
@@ -130,7 +123,6 @@ public class LongitudinalDomesticListResponse
         }
 
         @JsonIgnore
-        @XmlTransient
         public LocalDateTime getDlvyDateTime() {
             return getDlvyDateTime(null, null);
         }
@@ -160,20 +152,12 @@ public class LongitudinalDomesticListResponse
         private transient LongitudinalDomesticListResponse parent;
 
         // -------------------------------------------------------------------------------------------------------------
-        @XmlElement
         private String dlvyDate;
-
-        @XmlElement
         private String dlvyTime;
-
-        @XmlElement
         private String nowLc;
-
-        @XmlElement
         private String processSttus;
 
         @Nullable
-        @XmlElement(nillable = true)
         private String detailDc;
     }
 
@@ -201,7 +185,6 @@ public class LongitudinalDomesticListResponse
     private String pstmtrKnd;
 
     @Nullable
-    @XmlElement(nillable = true)
     private String trtmntSe;
 
     private String dlvyDe;
@@ -210,6 +193,5 @@ public class LongitudinalDomesticListResponse
 
     @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
     @JsonProperty(NAME_LONGITUDINAL_DOMESTIC_LIST)
-    @XmlElement(name = NAME_LONGITUDINAL_DOMESTIC_LIST)
     private List<@Valid @NotNull LongitudinalDomesticList> longitudinalDomesticList;
 }

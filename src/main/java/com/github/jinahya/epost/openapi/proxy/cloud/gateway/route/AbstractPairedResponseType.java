@@ -1,7 +1,6 @@
 package com.github.jinahya.epost.openapi.proxy.cloud.gateway.route;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.xml.bind.annotation.XmlTransient;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -42,11 +41,9 @@ public abstract class AbstractPairedResponseType<
 
     // -----------------------------------------------------------------------------------------------------------------
     @JsonIgnore
-    @XmlTransient
     @EqualsAndHashCode.Exclude
     protected final Class<REQUEST> requestClass;
 
     @JsonIgnore
-//    @XmlTransient // Transient field "requestInstance" cannot have any JAXB annotations.
     private transient REQUEST requestInstance;
 }

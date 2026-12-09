@@ -7,10 +7,6 @@ import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractRespon
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.xml.bind.annotation.XmlAccessType;
-import jakarta.xml.bind.annotation.XmlAccessorType;
-import jakarta.xml.bind.annotation.XmlElement;
-import jakarta.xml.bind.annotation.XmlRootElement;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,8 +18,6 @@ import java.util.List;
 /**
  * A response of {@code getBorodCityList}; {@code <BorodCityResponse>}.
  */
-@XmlRootElement(name = BorodCityListResponse.ROOT_NAME)
-@XmlAccessorType(XmlAccessType.FIELD)
 @Setter
 @Getter
 @ToString(callSuper = true)
@@ -43,7 +37,6 @@ public class BorodCityListResponse
     /**
      * An element of {@code <borodCity>}.
      */
-    @XmlAccessorType(XmlAccessType.FIELD)
     @Setter
     @Getter
     @ToString(callSuper = true)
@@ -56,12 +49,10 @@ public class BorodCityListResponse
 
         @NotBlank
         @JsonProperty
-        @XmlElement
         private String brtcCd; // 광역시/도 코드 (영문); e.g. seoul
 
         @NotBlank
         @JsonProperty
-        @XmlElement
         private String brtcNm; // 광역시/도 명; e.g. 서울
     }
 
@@ -80,6 +71,5 @@ public class BorodCityListResponse
     // -----------------------------------------------------------------------------------------------------------------
     @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
     @JsonProperty(NAME_BOROD_CITY)
-    @XmlElement(name = NAME_BOROD_CITY)
     private List<@Valid @NotNull BorodCity> borodCity;
 }

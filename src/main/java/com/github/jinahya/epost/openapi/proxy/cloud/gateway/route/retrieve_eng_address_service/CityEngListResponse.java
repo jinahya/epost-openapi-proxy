@@ -8,10 +8,6 @@ import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.xml.bind.annotation.XmlAccessType;
-import jakarta.xml.bind.annotation.XmlAccessorType;
-import jakarta.xml.bind.annotation.XmlElement;
-import jakarta.xml.bind.annotation.XmlRootElement;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,8 +24,6 @@ import java.util.List;
  * @author Jin Kwon &lt;onacit_at_gmail.com&gt;
  * @see CityEngListRequest
  */
-@XmlRootElement(name = CityEngListResponse.ROOT_NAME)
-@XmlAccessorType(XmlAccessType.FIELD)
 @Setter
 @Getter
 @EqualsAndHashCode(callSuper = true)
@@ -72,7 +66,6 @@ public class CityEngListResponse
 
         @NotBlank
         @JsonProperty
-        @XmlElement
         private String cityEngName;
     }
 
@@ -99,6 +92,5 @@ public class CityEngListResponse
     // -----------------------------------------------------------------------------------------------------------------
     @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
     @JsonProperty(NAME_CITY_ENG_LIST)
-    @XmlElement(name = NAME_CITY_ENG_LIST)
     private List<@Valid @NotNull CityEngList> cityEngList;
 }

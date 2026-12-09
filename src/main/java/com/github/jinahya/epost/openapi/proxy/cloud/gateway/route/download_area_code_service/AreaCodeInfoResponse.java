@@ -4,10 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractPairedResponseType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.xml.bind.annotation.XmlAccessType;
-import jakarta.xml.bind.annotation.XmlAccessorType;
-import jakarta.xml.bind.annotation.XmlElement;
-import jakarta.xml.bind.annotation.XmlRootElement;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 
@@ -16,9 +12,6 @@ import java.io.IOException;
 import java.io.Serial;
 import java.util.Objects;
 import java.util.Optional;
-
-@XmlRootElement(name = AreaCodeInfoResponse.ROOT_NAME)
-@XmlAccessorType(XmlAccessType.FIELD)
 @Slf4j
 public class AreaCodeInfoResponse
         extends AbstractPairedResponseType<AreaCodeInfoResponse, AreaCodeInfoRequest> {
@@ -112,6 +105,5 @@ public class AreaCodeInfoResponse
     // -----------------------------------------------------------------------------------------------------------------
     @NotBlank
     @JsonProperty(required = true)
-    @XmlElement(required = true, nillable = false)
     private String file;
 }

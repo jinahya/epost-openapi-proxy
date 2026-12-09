@@ -2,10 +2,6 @@ package com.github.jinahya.epost.openapi.proxy.cloud.gateway.route;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.PositiveOrZero;
-import jakarta.xml.bind.annotation.XmlAccessType;
-import jakarta.xml.bind.annotation.XmlAccessorType;
-import jakarta.xml.bind.annotation.XmlElement;
-import jakarta.xml.bind.annotation.XmlTransient;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,7 +24,6 @@ import static java.time.temporal.ChronoField.NANO_OF_SECOND;
  *
  * @author Jin Kwon &lt;onacit_at_gmail.com&gt;
  */
-@XmlAccessorType(XmlAccessType.FIELD)
 @Setter
 @Getter
 @EqualsAndHashCode(callSuper = true)
@@ -112,7 +107,6 @@ public class CmmMsgHeader
      * {@code responseTime} property is currently {@code null}.
      */
 //    @JsonIgnore
-//    @XmlTransient // JAXB annotation is placed on a method that is not a JAXB property
     public <R> R getResponseTimeAsMappedBy(final Function<? super String, ? extends R> mapper) {
         Objects.requireNonNull(mapper, "mapper is null");
         return Optional.ofNullable(getResponseTime())
@@ -127,7 +121,6 @@ public class CmmMsgHeader
      * {@code null} when rns current value of {@code responseTime} property is {@code null}.
      */
     @JsonIgnore
-    @XmlTransient // JAXB annotation is placed on a method that is not a JAXB property
     public LocalDateTime getResponseTimeAsLocalDateTime() {
         return getResponseTimeAsMappedBy(v -> LocalDateTime.parse(v, RESPONSE_TIME_FORMATTER));
     }
@@ -141,7 +134,6 @@ public class CmmMsgHeader
      * {@code false} otherwise.
      */
     @JsonIgnore
-    @XmlTransient
     public boolean isSucceeded() {
         return Optional.ofNullable(getSuccessYN())
                 .map(v -> v.equals(SUCCESS_YN_Y))
@@ -158,7 +150,6 @@ public class CmmMsgHeader
      * @see #isReturnCodeSuccessful()
      */
     @JsonIgnore
-    @XmlTransient
     public boolean isReturnCode00() {
         return Optional.ofNullable(getReturnCode())
                 .map(v -> v.equals(RETURN_CODE_00))
@@ -173,7 +164,6 @@ public class CmmMsgHeader
      * @implSpec This method returns the result of {@link #isReturnCode00()}.
      */
     @JsonIgnore
-    @XmlTransient
     public boolean isReturnCodeSuccessful() {
         return isReturnCode00();
     }
@@ -186,7 +176,6 @@ public class CmmMsgHeader
      * @return current value of {@code errMsg} property filtered.
      */
     @JsonIgnore
-    @XmlTransient
     public Optional<String> getErrMsgFiltered() {
         return Optional.ofNullable(getErrMsg())
                 .map(String::strip)
@@ -194,41 +183,28 @@ public class CmmMsgHeader
     }
 
     // -----------------------------------------------------------------------------------------------------------------
-    @XmlElement
     private String requestMsgId; // 무엇에 쓰는 물건인고
-
-    @XmlElement
     private String responseMsgId; // 무엇에 쓰는 물건인고
 
     // -----------------------------------------------------------------------------------------------------------------
-    @XmlElement
     private String responseTime;
 
     // -----------------------------------------------------------------------------------------------------------------
-    @XmlElement
     private String successYN;
-
-    @XmlElement
     private String returnCode;
-
-    @XmlElement
     private String errMsg;
 
     // -----------------------------------------------------------------------------------------------------------------
     @PositiveOrZero
-    @XmlElement
     private Integer totalCount;
 
     @PositiveOrZero
-    @XmlElement
     private Integer countPerPage;
 
     @PositiveOrZero // blank (→ 0) when the search has no results
-    @XmlElement
     private Integer totalPage;
 
     @PositiveOrZero // blank (→ 0) when the search has no results
-    @XmlElement
     private Integer currentPage;
 
     // -----------------------------------------------------------------------------------------------------------------

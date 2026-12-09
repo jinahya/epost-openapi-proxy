@@ -2,7 +2,6 @@ package com.github.jinahya.epost.openapi.proxy.cloud.gateway.route;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.xml.bind.annotation.XmlTransient;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -208,12 +207,10 @@ public abstract class AbstractRequestType<SELF extends AbstractRequestType<SELF>
 
     // -----------------------------------------------------------------------------------------------------------------
     @JsonIgnore
-    @XmlTransient
     @EqualsAndHashCode.Exclude
     private HttpMethod httpMethod = HttpMethod.GET;
 
     @JsonIgnore
-    @XmlTransient
     @EqualsAndHashCode.Exclude
     private transient BiConsumer<? super SELF, ? super UriBuilder> uriConfigurer = (s, b) -> {
         b.queryParamIfPresent(
@@ -223,7 +220,6 @@ public abstract class AbstractRequestType<SELF extends AbstractRequestType<SELF>
     };
 
     @JsonIgnore
-    @XmlTransient
     @EqualsAndHashCode.Exclude
     private transient Consumer<HttpHeaders> headersConfigurer = httpHeaders -> {
     };

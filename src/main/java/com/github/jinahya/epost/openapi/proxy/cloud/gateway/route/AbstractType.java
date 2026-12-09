@@ -3,9 +3,6 @@ package com.github.jinahya.epost.openapi.proxy.cloud.gateway.route;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import jakarta.xml.bind.annotation.XmlAccessType;
-import jakarta.xml.bind.annotation.XmlAccessorType;
-import jakarta.xml.bind.annotation.XmlTransient;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -25,7 +22,6 @@ import java.util.function.Supplier;
  * @param <SELF> self type parameter
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@XmlAccessorType(XmlAccessType.FIELD)
 @Setter
 @Getter
 @EqualsAndHashCode
@@ -64,7 +60,6 @@ public abstract class AbstractType<SELF extends AbstractType<SELF>>
     // -----------------------------------------------------------------------------------------------------------------
 //    @Size(max = 0, message = "no unknown properties are expected")
     @JsonAnySetter
-    @XmlTransient
     @Setter(AccessLevel.NONE)
     @Getter(AccessLevel.NONE)
     @EqualsAndHashCode.Exclude

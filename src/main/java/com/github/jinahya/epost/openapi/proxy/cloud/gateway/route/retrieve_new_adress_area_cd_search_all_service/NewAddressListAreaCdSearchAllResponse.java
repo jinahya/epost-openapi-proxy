@@ -6,10 +6,6 @@ import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractPaired
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractResponseElementAddressType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import jakarta.xml.bind.annotation.XmlAccessType;
-import jakarta.xml.bind.annotation.XmlAccessorType;
-import jakarta.xml.bind.annotation.XmlElement;
-import jakarta.xml.bind.annotation.XmlRootElement;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,9 +14,6 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serial;
 import java.util.List;
-
-@XmlRootElement(name = NewAddressListAreaCdSearchAllResponse.ROOT_NAME)
-@XmlAccessorType(XmlAccessType.FIELD)
 @Setter
 @Getter
 @ToString(callSuper = true)
@@ -76,6 +69,5 @@ public class NewAddressListAreaCdSearchAllResponse
     // -----------------------------------------------------------------------------------------------------------------
     @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
     @JsonProperty(NAME_NEW_ADDRESS_LIST_AREA_CD_SEARCH_ALL)
-    @XmlElement(name = NAME_NEW_ADDRESS_LIST_AREA_CD_SEARCH_ALL)
     private List<@Valid @NotNull NewAddressListAreaCdSearchAll> newAddressListAreaCdSearchAll;
 }
