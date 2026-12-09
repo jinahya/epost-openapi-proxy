@@ -52,7 +52,7 @@ public class NewAddressListAreaCdRequest
         DONG(SEARCH_SE_DONG),
 
         /**
-         * 도로명[default].
+         * 도로명; documented as the default, though the upstream treats an omitted {@code searchSe} as {@code dong}.
          */
         @XmlEnumValue(SEARCH_SE_ROAD)
         ROAD(SEARCH_SE_ROAD),
@@ -126,7 +126,7 @@ public class NewAddressListAreaCdRequest
 
     // -----------------------------------------------------------------------------------------------------------------
     @Parameter(description = "검색구분; dong: 동(읍/면)명, road:도로명, post: 우편번호", required = false)
-    // optional; upstream defaults to road
+    // optional; note that the upstream treats an omitted value as dong (not road, as documented)
     private SearchSe searchSe;
 
     @Parameter(description = "검색어", required = true)

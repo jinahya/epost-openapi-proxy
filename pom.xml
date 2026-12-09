@@ -11,7 +11,7 @@
   </parent>
 
   <artifactId>epost-openapi-proxy</artifactId>
-  <version>0.8.0</version>
+  <version>0.9.0</version>
   <packaging>jar</packaging>
 
   <name>${project.artifactId}</name>
@@ -34,7 +34,7 @@
     <connection>scm:git:git@github.com:jinahya/${project.artifactId}.git</connection>
     <developerConnection>scm:git:git@github.com:jinahya/${project.artifactId}.git</developerConnection>
     <url>https://github.com/jinahya/${project.artifactId}</url>
-    <tag>0.8.0</tag>
+    <tag>0.9.0</tag>
   </scm>
   <issueManagement>
     <system>GitHub Issues</system>
@@ -53,7 +53,6 @@
     <sonar.organization>jinahya-github</sonar.organization>
     <sonar.projectKey>jinahya_epost-openapi-proxy</sonar.projectKey>
     <sonar.host.url>https://sonarcloud.io</sonar.host.url>
-    <!--    <version.io.swagger.core.v3>2.2.22</version.io.swagger.core.v3>-->
     <version.maven-failsafe>${version.maven-surefire}</version.maven-failsafe>
     <!--    <version.maven-surefire>3.3.1</version.maven-surefire>-->
     <version.maven-surefire>3.6.1</version.maven-surefire>
@@ -144,12 +143,6 @@
       <artifactId>reactor-test</artifactId>
       <scope>test</scope>
     </dependency>
-    <!--    <dependency>-->
-    <!--      <groupId>io.swagger.core.v3</groupId>-->
-    <!--      <artifactId>swagger-annotations-jakarta</artifactId>-->
-    <!--      <version>${version.io.swagger.core.v3}</version>-->
-    <!--      <scope>compile</scope>-->
-    <!--    </dependency>-->
     <dependency>
       <groupId>io.vavr</groupId>
       <artifactId>vavr</artifactId>
@@ -232,11 +225,6 @@
     <dependency>
       <groupId>org.springframework.cloud</groupId>
       <artifactId>spring-cloud-starter-gateway-server-webflux</artifactId>
-      <scope>compile</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.springframework.hateoas</groupId>
-      <artifactId>spring-hateoas</artifactId>
       <scope>compile</scope>
     </dependency>
   </dependencies>

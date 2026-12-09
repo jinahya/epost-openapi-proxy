@@ -19,7 +19,6 @@ import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.core.io.buffer.DefaultDataBufferFactory;
-import org.springframework.hateoas.EntityModel;
 import reactor.core.publisher.Flux;
 
 import java.io.IOException;
@@ -82,20 +81,6 @@ public abstract class __ApiController_SpringBootTest<CONTROLLER extends __ApiCon
     protected static <T> T getRandom(final List<T> list) {
         Collections.shuffle(list);
         return list.getFirst();
-    }
-
-    @SuppressWarnings({
-            "java:S6204" // STREAM#collect(Collectors.toList()) <> Stream#toList()
-    })
-    protected static <T> T getRandomContent(final List<EntityModel<T>> list) {
-        return getRandom(list.stream().map(EntityModel::getContent).collect(Collectors.toList()));
-    }
-
-    @SuppressWarnings({
-            "java:S6204" // STREAM#collect(Collectors.toList()) <> Stream#toList()
-    })
-    protected static <T> T getRandomContent(final Flux<EntityModel<T>> list) {
-        return list.collectList().map(l -> getRandomContent(l)).block();
     }
 
     // ---------------------------------------------------------------------------------------------------- CONSTRUCTORS
@@ -190,11 +175,6 @@ public abstract class __ApiController_SpringBootTest<CONTROLLER extends __ApiCon
     protected <T> void validate(final T content) {
         Objects.requireNonNull(content, "content is null");
         assertValid(content);
-    }
-
-    protected <T> void validate(final EntityModel<T> model) {
-        Objects.requireNonNull(model, "model is null");
-        validate(Objects.requireNonNull(model.getContent(), "model.content is null"));
     }
 
     // ---------------------------------------------------------------------------------------------- controllerInstance

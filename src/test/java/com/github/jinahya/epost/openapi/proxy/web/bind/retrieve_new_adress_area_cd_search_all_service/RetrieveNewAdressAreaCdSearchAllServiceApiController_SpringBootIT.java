@@ -5,7 +5,6 @@ import com.github.jinahya.epost.openapi.proxy.web.bind._ApiController_SpringBoot
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.springframework.hateoas.server.core.TypeReferences;
 
 import java.util.stream.Stream;
 
@@ -38,10 +37,7 @@ class RetrieveNewAdressAreaCdSearchAllServiceApiController_SpringBootIT
                 b -> b.path(REQUEST_URI_SEARCH)
                         .queryParam(REQUEST_PARAM_SRCHWRD, srchwrd)
                         .build(),
-                null,
-                new TypeReferences.EntityModelType<>() {
-                }
-
+                null
         );
         assertThat(result).hasSize(size);
     }

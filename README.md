@@ -98,7 +98,6 @@ Spring Boot 4.2 / Spring Cloud 2026.0 (Gateway Server WebFlux) 기반이며, 이
 해야 하며, 패키지 마커로 `NoOp` class 를 사용할 수 있다.
 
 ```java
-@EnableHypermediaSupport(type = EnableHypermediaSupport.HypermediaType.HAL, stacks = WebStack.WEBFLUX)
 @ComponentScan(basePackageClasses = {
         Application.class,
         com.github.jinahya.epost.openapi.proxy.NoOp.class
@@ -149,6 +148,22 @@ epost:
   (참고: [`src/test/resources/logback-test.xml`](src/test/resources/logback-test.xml))
 * actuator 의 gateway endpoint 를 노출할 경우 반드시 `management.endpoint.gateway.access=read-only` 로 설정한다.
   (`unrestricted` 이면 `POST /actuator/gateway/routes` 로 `인증키`를 유출하는 route 를 추가할 수 있다.)
+
+### Response formats
+
+`/api/...` endpoint 들은 (HAL 이 아닌) plain JSON 을 응답한다. (`_links` 없음; 각 endpoint 는 springdoc 의
+`/v3/api-docs` 에 문서화되어 있다.)
+
+| `Accept`               | 여러 항목을 응답하는 endpoint      | 단일 항목을 응답하는 endpoint |
+|------------------------|----------------------------|----------------------|
+| (없음), `*/*`            | `application/json` (JSON 배열) | `application/json`   |
+| `application/json`     | JSON 배열                    | JSON 객체              |
+| `application/x-ndjson` | 한 줄에 한 항목 (streaming)       | (`406`)              |
+
+* 에러는 `application/problem+json` 으로 응답한다. (`spring.webflux.problemdetails.enabled=true` 인 경우)
+* `0.9.0` 부터 HAL (`application/hal+json`, `_links`) 과 `spring-hateoas` 의존성이 제거되었다. 이전 버전에서
+  `@EnableHypermediaSupport` 를 사용했다면 제거하고 (필요한 경우 `spring-hateoas` 를 직접 추가한다), `_links` 대신
+  문서화된 URI 를 사용한다. `Accept` 없이 목록을 요청하면 NDJSON 대신 JSON 배열을 응답한다.
 
 ### Caching
 
@@ -310,7 +325,6 @@ See [epost-openapi-proxy-sample-application](https://github.com/onacit/epost-ope
 ### stackoverflow.com
 
 * [How to encode the filename parameter of Content-Disposition header in HTTP?](https://stackoverflow.com/q/93551/330457)
-* [HATEOAS: absolute or relative URLs?](https://stackoverflow.com/q/2239405/330457)
 * ~~[Spring Boot Unit Test ignores logging.level](https://stackoverflow.com/a/41639534/330457)~~ (no `logging.level` used; see `logback-test.xml`)
 
 ### [developers.mozilla.org](https://developer.mozilla.org) ([en_US](https://developer.mozilla.org/en_US/))
