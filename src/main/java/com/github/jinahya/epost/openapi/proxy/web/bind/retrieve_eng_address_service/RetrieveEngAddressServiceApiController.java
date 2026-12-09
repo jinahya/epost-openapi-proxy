@@ -94,6 +94,10 @@ class RetrieveEngAddressServiceApiController
             Matching items; as a JSON array with `application/json`, or streamed, one per line, with \
             `application/x-ndjson`.""";
 
+    private static final String DESCRIPTION_OK_MULTIPLE_UNDER_PARENT = DESCRIPTION_OK_MULTIPLE + """
+             An empty result (`[]`), not `404`, when the parent (state, city, district or road) in the path doesn't \
+            exist; parents are not looked up.""";
+
     private static final String DESCRIPTION_OK_SINGLE = "The matching item.";
 
     private static final String DESCRIPTION_NOT_FOUND = "No matching item.";
@@ -172,7 +176,7 @@ class RetrieveEngAddressServiceApiController
             summary = "Reads all cities.",
             description = "Reads all cities (시/군/구) in specified state."
     )
-    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_MULTIPLE)
+    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_MULTIPLE_UNDER_PARENT)
     @GetMapping(
             path = REQUEST_URI_CITIES,
             produces = {
@@ -229,7 +233,7 @@ class RetrieveEngAddressServiceApiController
             summary = "Reads all districts.",
             description = "Reads all districts (읍/면/동) in specified city."
     )
-    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_MULTIPLE)
+    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_MULTIPLE_UNDER_PARENT)
     @GetMapping(
             path = _RetrieveEngAddressServiceApiConstants.REQUEST_URI_DISTRICTS,
             produces = {
@@ -295,7 +299,7 @@ class RetrieveEngAddressServiceApiController
             summary = "Reads all addresses in a district.",
             description = "Reads all (land-lot based) addresses in specified district."
     )
-    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_MULTIPLE)
+    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_MULTIPLE_UNDER_PARENT)
     @GetMapping(
             path = REQUEST_URI_DISTRICT_ADDRESSES,
             produces = {
@@ -339,7 +343,7 @@ class RetrieveEngAddressServiceApiController
             summary = "Reads all roads.",
             description = "Reads all roads (도로명) in specified city."
     )
-    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_MULTIPLE)
+    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_MULTIPLE_UNDER_PARENT)
     @GetMapping(
             path = REQUEST_URI_ROADS,
             produces = {
@@ -407,7 +411,7 @@ class RetrieveEngAddressServiceApiController
             summary = "Reads all addresses on a road.",
             description = "Reads all (road-name based) addresses on specified road."
     )
-    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_MULTIPLE)
+    @ApiResponse(responseCode = "200", description = DESCRIPTION_OK_MULTIPLE_UNDER_PARENT)
     @GetMapping(
             path = REQUEST_URI_ROAD_ADDRESSES,
             produces = {

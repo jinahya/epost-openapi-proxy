@@ -173,6 +173,20 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
                 .jsonPath("$.status").isEqualTo(404);
     }
 
+    @Order(ORDER_STATE)
+    @DisplayName("GET /.../states/{stateName}/cities (unknown state) -> 200 [], by design")
+    @Test
+    void readCities__unknownState() {
+        webTestClient()
+                .get()
+                .uri(b -> b.path(REQUEST_URI_CITIES).build("Nowhere"))
+                .accept(MediaType.APPLICATION_JSON)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .json("[]");
+    }
+
     // -----------------------------------------------------------------------------------------------------------------
     private static CityEngList city;
 
