@@ -7,9 +7,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
+import org.springframework.core.ResolvableType;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.reactive.function.BodyExtractors;
+import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriBuilder;
@@ -20,6 +23,7 @@ import java.io.InvalidObjectException;
 import java.io.ObjectInputStream;
 import java.io.Serial;
 import java.net.URI;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -67,6 +71,20 @@ public abstract class AbstractRequestType<SELF extends AbstractRequestType<SELF>
     // -----------------------------------------------------------------------------------------------------------------
 
     /**
+     * Decodes the body of specified response; XML is read with {@link AbstractTypeUtils#XML_DECODER}, regardless of
+     * the codecs of the client, anything else with the client's codecs.
+     */
+    private static <T> Mono<T> decode(final ClientResponse response, final Class<T> type) {
+        final var resolvableType = ResolvableType.forClass(type);
+        return response.headers().contentType()
+                .filter(t -> AbstractTypeUtils.XML_DECODER.canDecode(resolvableType, t))
+                .map(t -> AbstractTypeUtils.XML_DECODER
+                        .decodeToMono(response.body(BodyExtractors.toDataBuffers()), resolvableType, t, Map.of())
+                        .cast(type))
+                .orElseGet(() -> response.bodyToMono(type));
+    }
+
+    /**
      * Exchanges an instance of response message of specified type, using specified web client.
      *
      * @param webClient    the web client.
@@ -83,7 +101,7 @@ public abstract class AbstractRequestType<SELF extends AbstractRequestType<SELF>
                 .uri(this::buildUri)
                 .headers(headersConfigurer)
                 .exchangeToMono(r -> r.statusCode().is2xxSuccessful()
-                        ? r.bodyToMono(responseType).map(AbstractResponseType::get)
+                        ? decode(r, responseType).map(AbstractResponseType::get)
                         : r.createError())
                 .switchIfEmpty(Mono.error(() -> new ResponseStatusException(
                         HttpStatus.BAD_GATEWAY, "empty upstream response")))

@@ -35,7 +35,7 @@ import reactor.test.StepVerifier;
 
 import java.util.List;
 
-import static com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractTypeUtils.unmarshalNoNamespacedInstance;
+import static com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractTypeUtils.readXmlInstance;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REQUEST_URI_CITIES;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REQUEST_URI_CITY;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_eng_address_service._RetrieveEngAddressServiceApiConstants.REQUEST_URI_DISTRICT;
@@ -87,46 +87,46 @@ class RetrieveEngAddressServiceApiController_SpringBootTest
     @BeforeEach
     void a() throws Exception {
         when(serviceInstance().exchange(notNull(StateEngListRequest.class))).thenAnswer(
-                i -> Mono.just(unmarshalNoNamespacedInstance(
+                i -> Mono.just(readXmlInstance(
                         StateEngListResponse.class,
                         "getStateList_response1.xml"
                 ))
         );
         when(serviceInstance().exchange(notNull(CityEngListRequest.class))).thenAnswer(i -> {
             try (var resource = CityEngListResponse.class.getResourceAsStream("getCityList_response1.xml")) {
-                return Mono.just(unmarshalNoNamespacedInstance(CityEngListResponse.class, resource));
+                return Mono.just(readXmlInstance(CityEngListResponse.class, resource));
             }
         });
         // -------------------------------------------------------------------------------------------------------------
         when(serviceInstance().exchange(notNull(DistrictEngFirstNameListRequest.class))).thenAnswer(i -> {
             try (var r = _NoOp.class.getResourceAsStream("getDistrictFirstNameList_response1.xml")) {
-                return Mono.just(unmarshalNoNamespacedInstance(DistrictEngFirstNameListResponse.class, r));
+                return Mono.just(readXmlInstance(DistrictEngFirstNameListResponse.class, r));
             }
         });
         when(serviceInstance().exchange(notNull(DistrictEngListRequest.class))).thenAnswer(i -> {
             try (var r = _NoOp.class.getResourceAsStream("getDistrictNameList_response1.xml")) {
-                return Mono.just(unmarshalNoNamespacedInstance(DistrictEngListResponse.class, r));
+                return Mono.just(readXmlInstance(DistrictEngListResponse.class, r));
             }
         });
         when(serviceInstance().exchange(notNull(LandAddressEngSearchListRequest.class))).thenAnswer(i -> {
             try (var r = _NoOp.class.getResourceAsStream("getLandAddressSearch_response1.xml")) {
-                return Mono.just(unmarshalNoNamespacedInstance(LandAddressEngSearchListResponse.class, r));
+                return Mono.just(readXmlInstance(LandAddressEngSearchListResponse.class, r));
             }
         });
         // -------------------------------------------------------------------------------------------------------------
         when(serviceInstance().exchange(notNull(RoadEngFirstNameListRequest.class))).thenAnswer(i -> {
             try (var r = _NoOp.class.getResourceAsStream("getRoadFirstNameList_response1.xml")) {
-                return Mono.just(unmarshalNoNamespacedInstance(RoadEngFirstNameListResponse.class, r));
+                return Mono.just(readXmlInstance(RoadEngFirstNameListResponse.class, r));
             }
         });
         when(serviceInstance().exchange(notNull(RoadEngListRequest.class))).thenAnswer(i -> {
             try (var r = _NoOp.class.getResourceAsStream("getRoadNameList_response1.xml")) {
-                return Mono.just(unmarshalNoNamespacedInstance(RoadEngListResponse.class, r));
+                return Mono.just(readXmlInstance(RoadEngListResponse.class, r));
             }
         });
         when(serviceInstance().exchange(notNull(RoadAddressEngSearchListRequest.class))).thenAnswer(i -> {
             try (var r = _NoOp.class.getResourceAsStream("getRoadAddressSearch_response1.xml")) {
-                return Mono.just(unmarshalNoNamespacedInstance(RoadAddressEngSearchListResponse.class, r));
+                return Mono.just(readXmlInstance(RoadAddressEngSearchListResponse.class, r));
             }
         });
     }

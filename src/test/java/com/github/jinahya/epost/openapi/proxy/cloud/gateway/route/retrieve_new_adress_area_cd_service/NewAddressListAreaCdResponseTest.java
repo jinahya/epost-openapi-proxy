@@ -60,7 +60,7 @@ class NewAddressListAreaCdResponseTest
     void __xml(final String resName) throws Throwable {
         final var unmarshalled = applyResourceAsStreamChecked(
                 resName,
-                r -> AbstractTypeUtils.unmarshalNoNamespacedInstance(NewAddressListAreaCdResponse.class, r)
+                r -> AbstractTypeUtils.readXmlInstance(NewAddressListAreaCdResponse.class, r)
         );
         verifyValid(unmarshalled);
     }

@@ -58,7 +58,7 @@ class NewAddressListAreaCdSearchAllResponseTest
     @MethodSource({"getXmlResNameStream"})
     @ParameterizedTest
     void __xml(final String resName) throws Throwable {
-        final var unmarshalled = unmarshalNoNamespacedInstanceFromResource(resName);
+        final var unmarshalled = readXmlInstanceFromResource(resName);
         verifyValid(unmarshalled);
     }
 

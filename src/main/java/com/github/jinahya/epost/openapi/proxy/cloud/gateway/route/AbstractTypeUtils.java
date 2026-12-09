@@ -1,60 +1,51 @@
 package com.github.jinahya.epost.openapi.proxy.cloud.gateway.route;
 
 import com.github.jinahya.epost.openapi.proxy._hidden._com.faterxml.jackson.databind._ObjectReader_Utils;
-import com.github.jinahya.epost.openapi.proxy._hidden._javax.xml.stream._XMLInputFactory_Utils;
-import jakarta.xml.bind.JAXBContext;
-import jakarta.xml.bind.JAXBException;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.ObjectReader;
+import org.springframework.http.codec.xml.JacksonXmlDecoder;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.dataformat.xml.XmlMapper;
 
 import java.io.IOException;
-import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
 
 public final class AbstractTypeUtils {
 
-    // -----------------------------------------------------------------------------------------------------------------
-    public static <T extends AbstractType<T>> T unmarshalNoNamespacedInstance(JAXBContext context,
-                                                                              final Class<T> clazz,
-                                                                              final Object source)
-            throws JAXBException {
-        if (context == null) {
-            context = JAXBContext.newInstance(clazz);
-        }
-        return _XMLInputFactory_Utils.unmarshalNoNamespacedInstance(
-                context,
-                clazz,
-                source
-        );
-    }
+    // ------------------------------------------------------------------------------------------------------------ XML
 
-    // -----------------------------------------------------------------------------------------------------------------
-    private static final Map<Class<?>, JAXBContext> CONTEXTS = new ConcurrentHashMap<>();
+    /**
+     * The mapper for reading upstream XML responses; immutable and thread-safe.
+     * <p>
+     * Based on {@link JacksonXmlDecoder#defensiveXmlFactory()} (no DTDs, no external entities). Repeated elements are
+     * read as unwrapped lists, as the upstream service sends them; namespaces are ignored.
+     */
+    public static final XmlMapper XML_MAPPER = XmlMapper.builder(JacksonXmlDecoder.defensiveXmlFactory())
+            .defaultUseWrapper(false)
+            .build();
 
-    private static JAXBContext context(final Class<?> clazz) {
+    /**
+     * A decoder of upstream XML responses, backed by {@link #XML_MAPPER}.
+     */
+    static final JacksonXmlDecoder XML_DECODER = new JacksonXmlDecoder(XML_MAPPER);
+
+    /**
+     * Reads an instance of specified class from specified XML source.
+     *
+     * @param clazz  the class of the instance.
+     * @param source the source to read; e.g. an {@link java.io.InputStream} or a {@code byte[]}.
+     * @param <T>    instance type parameter
+     * @return an instance read from {@code source}.
+     */
+    public static <T extends AbstractType<T>> T readXmlInstance(final Class<T> clazz, final Object source) {
         Objects.requireNonNull(clazz, "clazz is null");
-        return CONTEXTS.computeIfAbsent(clazz, k -> {
-            try {
-                return JAXBContext.newInstance(k);
-            } catch (final JAXBException jaxbe) {
-                throw new RuntimeException("failed to create context for " + k, jaxbe);
-            }
-        });
+        return deserializeInstance(XML_MAPPER.readerFor(clazz), source);
     }
 
-    public static <T extends AbstractType<T>> T unmarshalNoNamespacedInstance(final Class<T> clazz,
-                                                                              final Object source)
-            throws JAXBException {
-        return unmarshalNoNamespacedInstance(context(clazz), clazz, source);
-    }
-
-    public static <T extends AbstractType<T>> T unmarshalNoNamespacedInstance(final Class<T> clazz,
-                                                                              final String resName)
-            throws IOException, JAXBException {
+    public static <T extends AbstractType<T>> T readXmlInstance(final Class<T> clazz, final String resName)
+            throws IOException {
         try (final var resource = clazz.getResourceAsStream(resName)) {
-            return unmarshalNoNamespacedInstance(clazz, resource);
+            return readXmlInstance(clazz, (Object) Objects.requireNonNull(resource, () -> "no resource: " + resName));
         }
     }
 

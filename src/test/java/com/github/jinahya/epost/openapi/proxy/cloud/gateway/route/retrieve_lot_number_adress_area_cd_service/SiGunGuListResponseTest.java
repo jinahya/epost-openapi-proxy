@@ -28,7 +28,7 @@ class SiGunGuListResponseTest
      */
     @Test
     void __xml() throws Throwable {
-        final var unmarshalled = unmarshalNoNamespacedInstanceFromResource("getSiGunGuList_response0.xml");
+        final var unmarshalled = readXmlInstanceFromResource("getSiGunGuList_response0.xml");
         verifyValid(unmarshalled);
         assertThat(unmarshalled.getCmmMsgHeader().isSucceeded()).isTrue();
         assertThat(unmarshalled.getSiGunGuList()).isNotEmpty();

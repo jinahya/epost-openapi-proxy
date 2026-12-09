@@ -46,7 +46,7 @@ class DownloadAreaCodeServiceApiController_SpringBootTest
             final var dwldSe = request.getDwldSe();
             try (final var resource = AreaCodeInfoResponse.class.getResourceAsStream(
                     "getAreaCodeInfo_response" + dwldSe.text() + ".xml")) {
-                final var response = AbstractTypeUtils.unmarshalNoNamespacedInstance(
+                final var response = AbstractTypeUtils.readXmlInstance(
                         AreaCodeInfoResponse.class, resource);
                 return Mono.just(response.requestInstance(request).get());
             }

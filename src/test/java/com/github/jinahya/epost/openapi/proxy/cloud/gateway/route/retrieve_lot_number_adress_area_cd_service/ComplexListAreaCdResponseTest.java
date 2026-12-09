@@ -29,7 +29,7 @@ class ComplexListAreaCdResponseTest
      */
     @Test
     void __xml() throws Throwable {
-        final var unmarshalled = unmarshalNoNamespacedInstanceFromResource("getComplexListAreaCd_response0.xml");
+        final var unmarshalled = readXmlInstanceFromResource("getComplexListAreaCd_response0.xml");
         verifyValid(unmarshalled);
         assertThat(unmarshalled.getCmmMsgHeader().isSucceeded()).isTrue();
         assertThat(unmarshalled.getComplexListAreaCd()).isNotEmpty();

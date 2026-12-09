@@ -37,7 +37,7 @@ class LongitudinalDomesticListResponseTest
     void __xml(final String resName) throws Throwable {
         final var unmarshalled = applyResourceAsStreamChecked(
                 resName,
-                r -> AbstractTypeUtils.unmarshalNoNamespacedInstance(LongitudinalDomesticListResponse.class, r)
+                r -> AbstractTypeUtils.readXmlInstance(LongitudinalDomesticListResponse.class, r)
         );
         verifyValid(unmarshalled);
         // dlvyDate is yyyy-MM-dd in real responses (the spec's table says yyyy.mm.dd)

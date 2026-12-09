@@ -35,7 +35,7 @@ class CityEngListResponseTest
     void __xml(final String resName) throws Throwable {
         final var unmarshalled = applyResourceAsStreamChecked(
                 resName,
-                r -> AbstractTypeUtils.unmarshalNoNamespacedInstance(CityEngListResponse.class, r)
+                r -> AbstractTypeUtils.readXmlInstance(CityEngListResponse.class, r)
         );
         verifyValid(unmarshalled);
     }

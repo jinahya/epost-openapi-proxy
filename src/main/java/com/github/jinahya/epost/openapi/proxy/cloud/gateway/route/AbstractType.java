@@ -3,27 +3,18 @@ package com.github.jinahya.epost.openapi.proxy.cloud.gateway.route;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import jakarta.validation.constraints.Size;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
-import jakarta.xml.bind.annotation.XmlAnyAttribute;
-import jakarta.xml.bind.annotation.XmlAnyElement;
 import jakarta.xml.bind.annotation.XmlTransient;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.w3c.dom.Element;
 
-import javax.xml.namespace.QName;
-import java.io.IOException;
-import java.io.ObjectOutputStream;
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -57,52 +48,8 @@ public abstract class AbstractType<SELF extends AbstractType<SELF>>
     @Override
     public String toString() {
         return super.toString() + '{' +
-                "unknownAttributes=" + unknownAttributes +
-                ",unknownElements=" + unknownElements +
-                ",unknownProperties=" + unknownProperties +
+                "unknownProperties=" + unknownProperties +
                 '}';
-    }
-
-    // ---------------------------------------------------------------------------------------------------- Serializable
-
-    /**
-     * Writes this object's fields; {@code unknownElements} is written as {@code null}, since {@link Element}s are not
-     * serializable.
-     */
-    @Serial
-    private void writeObject(final ObjectOutputStream output) throws IOException {
-        final var fields = output.putFields();
-        fields.put("unknownAttributes", unknownAttributes);
-        fields.put("unknownElements", null); // org.w3c.dom.Element is not Serializable
-        fields.put("unknownProperties", unknownProperties);
-        output.writeFields();
-    }
-
-    // ----------------------------------------------------------------------------------------- Jakarta Bean Validation
-    //@AssertTrue(message = "unknown attributes should be empty")
-    private boolean isUnknownAttributesEmpty() {
-        return unknownAttributes == null || unknownAttributes.isEmpty();
-    }
-
-    //@AssertTrue(message = "unknown elements should be empty")
-    private boolean isUnknownElementsEmpty() {
-        return unknownElements == null || unknownElements.isEmpty();
-    }
-
-    // ----------------------------------------------------------------------------------------------- unknownAttributes
-    public Map<QName, Object> getUnknownAttributes() {
-        if (unknownAttributes == null) {
-            unknownAttributes = new HashMap<>();
-        }
-        return unknownAttributes;
-    }
-
-    // ------------------------------------------------------------------------------------------------- unknownElements
-    public List<Element> getUnknownElements() {
-        if (unknownElements == null) {
-            unknownElements = new ArrayList<>();
-        }
-        return unknownElements;
     }
 
     // ----------------------------------------------------------------------------------------------- unknownProperties
@@ -113,23 +60,6 @@ public abstract class AbstractType<SELF extends AbstractType<SELF>>
         }
         return unknownProperties;
     }
-
-    // -----------------------------------------------------------------------------------------------------------------
-    @Size(max = 0, message = "no unknown attributes are expected")
-    @JsonIgnore
-    @XmlAnyAttribute
-    @Setter(AccessLevel.NONE)
-    @Getter(AccessLevel.NONE)
-    @EqualsAndHashCode.Exclude
-    private Map<QName, Object> unknownAttributes;
-
-    @Size(max = 0, message = "no unknown elements are expected")
-    @JsonIgnore
-    @XmlAnyElement
-    @Setter(AccessLevel.NONE)
-    @Getter(AccessLevel.NONE)
-    @EqualsAndHashCode.Exclude
-    private List<Element> unknownElements;
 
     // -----------------------------------------------------------------------------------------------------------------
 //    @Size(max = 0, message = "no unknown properties are expected")

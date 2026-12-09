@@ -1,7 +1,10 @@
 package com.github.jinahya.epost.openapi.proxy.cloud.gateway.route;
 
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_new_adress_area_cd_search_all_service.NewAddressListAreaCdSearchAllRequest;
+import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.RoadEngListRequest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -59,6 +62,33 @@ class RequestExchangeTest {
                                                 status -> assertThat(status.getStatusCode())
                                                         .isEqualTo(HttpStatus.BAD_GATEWAY)))
                 .verify();
+    }
+
+    /**
+     * XML is read with Jackson, with repeated elements as a list, even with a client of default codecs.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {MediaType.APPLICATION_XML_VALUE, MediaType.TEXT_XML_VALUE, "text/xml;charset=UTF-8"})
+    void xml(final String contentType) {
+        final var client = WebClient.builder().exchangeFunction(outgoing -> Mono.just(
+                ClientResponse.create(HttpStatus.OK)
+                        .header(HttpHeaders.CONTENT_TYPE, contentType)
+                        .body("""
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <RoadEngListResponse>
+                                  <cmmMsgHeader><successYN>Y</successYN><returnCode>00</returnCode></cmmMsgHeader>
+                                  <roadEngList><roadEngName>Dado-ro</roadEngName></roadEngList>
+                                  <roadEngList><roadEngName>Daedeok-gil</roadEngName></roadEngList>
+                                </RoadEngListResponse>
+                                """)
+                        .build())).build();
+        final var request = RoadEngListRequest.of(null, "Seoul", "Jongno-gu", "D");
+
+        StepVerifier.create(request.exchange(client))
+                .assertNext(response -> assertThat(response.getRoadEngList())
+                        .extracting(e -> e.getRoadEngName())
+                        .containsExactly("Dado-ro", "Daedeok-gil"))
+                .verifyComplete();
     }
 
     private static ClientResponse response(final String json) {

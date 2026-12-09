@@ -6,7 +6,6 @@ import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_lot_n
 import org.junit.jupiter.api.Test;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -52,38 +51,29 @@ class SerializationTest {
     }
 
     @Test
-    void response__unknownElementsDropped() throws Exception {
-        final DetailListAreaCdResponse response;
-        try (var resource = DetailListAreaCdResponse.class.getResourceAsStream(
-                "getDetailListAreaCd_response0.xml")) {
-            response = AbstractTypeUtils.unmarshalNoNamespacedInstance(DetailListAreaCdResponse.class, resource);
-        }
-        // a DOM element, which is not serializable
-        final var document = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
-        response.getUnknownElements().add(document.createElement("unknown"));
-        assertThat(response.getUnknownElements()).singleElement()
-                .satisfies(e -> assertThat(e.getTagName()).isEqualTo("unknown"));
+    void response__unknownPropertiesRestored() throws Exception {
+        final var response = AbstractTypeUtils.readXmlInstance(
+                DetailListAreaCdResponse.class, "getDetailListAreaCd_response0.xml");
+        response.getUnknownProperties().put("unknown", java.util.Map.of("child", "value"));
         final var copy = roundTrip(response);
-        assertThat(copy).isEqualTo(response); // unknownElements is not part of equality
-        assertThat(copy.getUnknownElements()).isEmpty();
+        assertThat(copy).isEqualTo(response); // unknownProperties is not part of equality
+        assertThat(copy.getUnknownProperties()).isEqualTo(response.getUnknownProperties());
         assertThat(copy.getDetailListAreaCd()).isEqualTo(response.getDetailListAreaCd());
     }
 
     /**
-     * An unexpected element lands in {@code unknownElements}, as a DOM element.
+     * An unexpected element lands in {@code unknownProperties}.
      */
     @Test
-    void unmarshal__unknownElement() throws Exception {
+    void readXml__unknownElement() {
         final var xml = """
                 <DetailListResponse>
                   <cmmMsgHeader><successYN>Y</successYN><returnCode>00</returnCode></cmmMsgHeader>
                   <somethingNew>value</somethingNew>
                 </DetailListResponse>
                 """;
-        final var response = AbstractTypeUtils.unmarshalNoNamespacedInstance(
-                DetailListAreaCdResponse.class,
-                new ByteArrayInputStream(xml.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
-        assertThat(response.getUnknownElements()).singleElement()
-                .satisfies(e -> assertThat(e.getTagName()).isEqualTo("somethingNew"));
+        final var response = AbstractTypeUtils.readXmlInstance(
+                DetailListAreaCdResponse.class, xml.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        assertThat(response.getUnknownProperties()).containsEntry("somethingNew", "value");
     }
 }

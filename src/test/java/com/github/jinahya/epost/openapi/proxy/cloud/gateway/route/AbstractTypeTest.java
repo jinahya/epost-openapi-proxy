@@ -111,11 +111,11 @@ public abstract class AbstractTypeTest<TYPE extends AbstractType<TYPE>> {
         }
     }
 
-    protected TYPE unmarshalNoNamespacedInstanceFromResource(final String resName)
+    protected TYPE readXmlInstanceFromResource(final String resName)
             throws Throwable {
         return applyResourceAsStreamChecked(
                 resName,
-                r -> AbstractTypeUtils.unmarshalNoNamespacedInstance(typeClass, r)
+                r -> AbstractTypeUtils.readXmlInstance(typeClass, r)
         );
     }
 
@@ -139,8 +139,6 @@ public abstract class AbstractTypeTest<TYPE extends AbstractType<TYPE>> {
     protected SingleTypeEqualsVerifierApi<TYPE> __equals(final SingleTypeEqualsVerifierApi<TYPE> verifierApi) {
         return verifierApi
                 .withIgnoredFields(
-                        "unknownAttributes",
-                        "unknownElements",
                         "unknownProperties"
                 )
                 .withPrefabValues(

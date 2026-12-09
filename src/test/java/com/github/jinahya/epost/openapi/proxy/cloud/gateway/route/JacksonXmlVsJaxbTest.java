@@ -1,5 +1,6 @@
 package com.github.jinahya.epost.openapi.proxy.cloud.gateway.route;
 
+import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -11,12 +12,8 @@ import org.springframework.core.io.buffer.DefaultDataBufferFactory;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.core.type.filter.AnnotationTypeFilter;
 import org.springframework.http.MediaType;
-import org.springframework.http.codec.xml.JacksonXmlDecoder;
 import reactor.core.publisher.Mono;
-import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.dataformat.xml.XmlMapper;
-import tools.jackson.module.jakarta.xmlbind.JakartaXmlBindAnnotationModule;
 
 import javax.xml.stream.XMLInputFactory;
 import java.io.ByteArrayInputStream;
@@ -28,22 +25,14 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Experiment: can Jackson replace JAXB for reading upstream XML, and does Jackson JSON round-trip the result?
- * <p>
- * Every {@code *.xml} fixture under this package is read with JAXB (the current path) and with Jackson XML
- * (configured to honor the {@code jakarta.xml.bind} annotations); the results must be equal and serialize to the same
- * JSON.
+ * Verifies that upstream XML read with Jackson ({@link AbstractTypeUtils#XML_MAPPER}) equals what JAXB, the previous
+ * reader (now a test-only reference), reads from the same fixture, and that Jackson JSON round-trips the result.
  */
 class JacksonXmlVsJaxbTest {
 
     private static final String PACKAGE = AbstractType.class.getPackageName();
 
-    // Jackson XML, honoring the JAXB annotations; repeated elements are unwrapped as in JAXB
-    private static final XmlMapper XML_MAPPER = XmlMapper.builder(JacksonXmlDecoder.defensiveXmlFactory())
-            .addModule(new JakartaXmlBindAnnotationModule())
-            .defaultUseWrapper(false)
-            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-            .build();
+    private static final tools.jackson.dataformat.xml.XmlMapper XML_MAPPER = AbstractTypeUtils.XML_MAPPER;
 
     // what the /api endpoints use (no JAXB module)
     private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
@@ -96,9 +85,18 @@ class JacksonXmlVsJaxbTest {
         return arguments.build();
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private static <T extends AbstractType<T>> T jaxb(final Class<?> clazz, final byte[] xml) throws Exception {
-        return (T) AbstractTypeUtils.unmarshalNoNamespacedInstance((Class) clazz, new ByteArrayInputStream(xml));
+    private static AbstractType<?> jaxb(final Class<?> clazz, final byte[] xml) throws Exception {
+        final var factory = XMLInputFactory.newFactory();
+        factory.setProperty(XMLInputFactory.SUPPORT_DTD, Boolean.FALSE);
+        factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, Boolean.FALSE);
+        final var reader = factory.createXMLStreamReader(new ByteArrayInputStream(xml));
+        try {
+            return (AbstractType<?>) JAXBContext.newInstance(clazz).createUnmarshaller()
+                    .unmarshal(reader, clazz)
+                    .getValue();
+        } finally {
+            reader.close();
+        }
     }
 
     @DisplayName("Jackson XmlMapper reads the same as JAXB; Jackson JSON round-trips it")
@@ -122,7 +120,7 @@ class JacksonXmlVsJaxbTest {
     @MethodSource("fixtures")
     void springDecoder(final String name, final Class<?> clazz, final byte[] xml) throws Exception {
         final AbstractType<?> expected = jaxb(clazz, xml);
-        final var decoder = new JacksonXmlDecoder(XML_MAPPER);
+        final var decoder = AbstractTypeUtils.XML_DECODER;
         final var type = ResolvableType.forClass(clazz);
         assertThat(decoder.canDecode(type, MediaType.APPLICATION_XML)).isTrue();
         final var actual = decoder.decodeToMono(

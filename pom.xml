@@ -129,8 +129,7 @@
     <dependency>
       <groupId>org.glassfish.jaxb</groupId>
       <artifactId>jaxb-runtime</artifactId><!-- version managed by spring-boot-dependencies -->
-      <!--      <scope>test</scope>-->
-      <scope>runtime</scope>
+      <scope>test</scope><!-- reference reader in JacksonXmlVsJaxbTest; XML is read with Jackson -->
     </dependency>
     <dependency><!-- https://github.com/netty/netty/issues/12582 -->
       <groupId>io.netty</groupId>
@@ -181,15 +180,9 @@
       <artifactId>junit-platform-suite-engine</artifactId>
       <scope>test</scope>
     </dependency>
-    <dependency><!-- experiment: Jackson XML as an alternative to JAXB -->
+    <dependency><!-- reads upstream XML responses -->
       <groupId>tools.jackson.dataformat</groupId>
       <artifactId>jackson-dataformat-xml</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency><!-- experiment: lets Jackson read the jakarta.xml.bind annotations -->
-      <groupId>tools.jackson.module</groupId>
-      <artifactId>jackson-module-jakarta-xmlbind-annotations</artifactId>
-      <scope>test</scope>
     </dependency>
     <dependency><!-- generates META-INF/spring-configuration-metadata.json for epost.openapi.proxy.* -->
       <groupId>org.springframework.boot</groupId>

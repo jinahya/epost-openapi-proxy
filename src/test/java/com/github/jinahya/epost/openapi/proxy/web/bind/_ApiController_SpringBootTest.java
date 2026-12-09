@@ -14,7 +14,7 @@ import org.springframework.core.ResolvableType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import reactor.core.publisher.Mono;
 
-import static com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractTypeUtils.unmarshalNoNamespacedInstance;
+import static com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractTypeUtils.readXmlInstance;
 import static org.mockito.ArgumentMatchers.notNull;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
@@ -48,7 +48,7 @@ public abstract class _ApiController_SpringBootTest<
                                  final String resName) {
         when(serviceInstance().exchangeResponseFor(notNull(requestClass), responseClass)).thenAnswer(i -> {
             try (var r = _NoOp.class.getResourceAsStream(resName)) {
-                return Mono.just(unmarshalNoNamespacedInstance(responseClass, r));
+                return Mono.just(readXmlInstance(responseClass, r));
             }
         });
     }
@@ -59,7 +59,7 @@ public abstract class _ApiController_SpringBootTest<
                               final String resName) throws Exception {
         final RESPONSE response;
         try (var r = _NoOp.class.getResourceAsStream(resName)) {
-            response = unmarshalNoNamespacedInstance(responseClass, r);
+            response = readXmlInstance(responseClass, r);
         }
 //        doReturn(Mono.just(response))
 //                .when(serviceInstance)

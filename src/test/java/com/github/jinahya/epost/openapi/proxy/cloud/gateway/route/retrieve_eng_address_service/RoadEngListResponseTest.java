@@ -35,7 +35,7 @@ class RoadEngListResponseTest
     void __xml(final String resName) throws Throwable {
         final var unmarshalled = applyResourceAsStreamChecked(
                 resName,
-                r -> AbstractTypeUtils.unmarshalNoNamespacedInstance(RoadEngListResponse.class, r)
+                r -> AbstractTypeUtils.readXmlInstance(RoadEngListResponse.class, r)
         );
         verifyValid(unmarshalled);
     }

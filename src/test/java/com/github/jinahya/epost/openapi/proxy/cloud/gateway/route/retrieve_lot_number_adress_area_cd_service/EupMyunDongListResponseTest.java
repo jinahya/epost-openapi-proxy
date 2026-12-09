@@ -29,7 +29,7 @@ class EupMyunDongListResponseTest
      */
     @Test
     void __xml() throws Throwable {
-        final var unmarshalled = unmarshalNoNamespacedInstanceFromResource("getEupMyunDongList_response0.xml");
+        final var unmarshalled = readXmlInstanceFromResource("getEupMyunDongList_response0.xml");
         verifyValid(unmarshalled);
         assertThat(unmarshalled.getCmmMsgHeader().isSucceeded()).isTrue();
         assertThat(unmarshalled.getEupMyunDongList()).isNotEmpty();

@@ -37,7 +37,7 @@ class AreaCodeInfoResponse_Test
     void __xml(final String resName) throws Throwable {
         final var unmarshalled = applyResourceAsStreamChecked(
                 resName,
-                r -> AbstractTypeUtils.unmarshalNoNamespacedInstance(AreaCodeInfoResponse.class, r)
+                r -> AbstractTypeUtils.readXmlInstance(AreaCodeInfoResponse.class, r)
         );
         verifyValid(unmarshalled);
     }
