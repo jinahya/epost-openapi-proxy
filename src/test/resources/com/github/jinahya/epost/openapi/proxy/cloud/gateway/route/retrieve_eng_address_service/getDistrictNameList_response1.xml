@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <DistrictEngListResponse>
   <cmmMsgHeader>
-    <requestMsgId></requestMsgId>
-    <responseMsgId></responseMsgId>
-    <responseTime>20240904:160924288</responseTime>
+    <requestMsgId/>
+    <responseMsgId/>
+    <responseTime>20261209:182416164</responseTime>
     <successYN>Y</successYN>
     <returnCode>00</returnCode>
-    <errMsg></errMsg>
+    <errMsg/>
   </cmmMsgHeader>
   <districtEngList>
     <districtEngName>Dado-myeon</districtEngName>

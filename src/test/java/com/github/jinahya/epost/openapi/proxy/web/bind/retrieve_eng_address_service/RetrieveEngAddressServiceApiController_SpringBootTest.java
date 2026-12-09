@@ -68,7 +68,7 @@ class RetrieveEngAddressServiceApiController_SpringBootTest
     /**
      * The value for the {@value _RetrieveEngAddressServiceApiConstants#PATH_TEMPLATE_STATE_NAME} path.
      */
-    private static final String STATE_NAME = "Jeollanam-do";
+    private static final String STATE_NAME = "Jeonnam-Gwangju";
 
     /**
      * The value for the {@value _RetrieveEngAddressServiceApiConstants#PATH_TEMPLATE_CITY_NAME} path.

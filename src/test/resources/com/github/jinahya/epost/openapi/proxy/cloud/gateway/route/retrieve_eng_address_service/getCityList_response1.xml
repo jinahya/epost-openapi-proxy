@@ -1,18 +1,24 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <CityEngListResponse>
   <cmmMsgHeader>
-    <requestMsgId></requestMsgId>
-    <responseMsgId></responseMsgId>
-    <responseTime>20240904:194743832</responseTime>
+    <requestMsgId/>
+    <responseMsgId/>
+    <responseTime>20261209:182413902</responseTime>
     <successYN>Y</successYN>
     <returnCode>00</returnCode>
-    <errMsg></errMsg>
+    <errMsg/>
   </cmmMsgHeader>
   <cityEngList>
     <cityEngName>Boseong-gun</cityEngName>
   </cityEngList>
   <cityEngList>
+    <cityEngName>Buk-gu</cityEngName>
+  </cityEngList>
+  <cityEngList>
     <cityEngName>Damyang-gun</cityEngName>
+  </cityEngList>
+  <cityEngList>
+    <cityEngName>Dong-gu</cityEngName>
   </cityEngList>
   <cityEngList>
     <cityEngName>Gangjin-gun</cityEngName>
@@ -25,6 +31,9 @@
   </cityEngList>
   <cityEngList>
     <cityEngName>Gurye-gun</cityEngName>
+  </cityEngList>
+  <cityEngList>
+    <cityEngName>Gwangsan-gu</cityEngName>
   </cityEngList>
   <cityEngList>
     <cityEngName>Gwangyang-si</cityEngName>
@@ -55,6 +64,12 @@
   </cityEngList>
   <cityEngList>
     <cityEngName>Naju-si</cityEngName>
+  </cityEngList>
+  <cityEngList>
+    <cityEngName>Nam-gu</cityEngName>
+  </cityEngList>
+  <cityEngList>
+    <cityEngName>Seo-gu</cityEngName>
   </cityEngList>
   <cityEngList>
     <cityEngName>Sinan-gun</cityEngName>

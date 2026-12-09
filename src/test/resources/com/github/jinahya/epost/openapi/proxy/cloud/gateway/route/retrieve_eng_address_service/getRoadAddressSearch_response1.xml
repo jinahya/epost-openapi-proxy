@@ -1,143 +1,143 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <RoadAddressEngSearchListResponse>
   <cmmMsgHeader>
-    <requestMsgId></requestMsgId>
-    <responseMsgId></responseMsgId>
-    <responseTime>20240904:174548556</responseTime>
+    <requestMsgId/>
+    <responseMsgId/>
+    <responseTime>20261209:182415667</responseTime>
     <successYN>Y</successYN>
     <returnCode>00</returnCode>
-    <errMsg></errMsg>
-    <totalCount>141</totalCount>
+    <errMsg/>
+    <totalCount>142</totalCount>
     <countPerPage>32</countPerPage>
     <totalPage>5</totalPage>
-    <currentPage>2</currentPage>
+    <currentPage>1</currentPage>
   </cmmMsgHeader>
   <roadAddressEngSearchList>
-    <engAddress>45-36, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
+    <engAddress>3, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58249, REP. OF KOREA</engAddress>
+    <areaCode>58249</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>5, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58249, REP. OF KOREA</engAddress>
+    <areaCode>58249</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>7, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58249, REP. OF KOREA</engAddress>
+    <areaCode>58249</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>8, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58251, REP. OF KOREA</engAddress>
+    <areaCode>58251</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>10, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58251, REP. OF KOREA</engAddress>
+    <areaCode>58251</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>11, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58249, REP. OF KOREA</engAddress>
+    <areaCode>58249</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>12, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58251, REP. OF KOREA</engAddress>
+    <areaCode>58251</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>15, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58249, REP. OF KOREA</engAddress>
+    <areaCode>58249</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>19, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58249, REP. OF KOREA</engAddress>
+    <areaCode>58249</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>22-19, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58251, REP. OF KOREA</engAddress>
+    <areaCode>58251</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>22-21, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58251, REP. OF KOREA</engAddress>
+    <areaCode>58251</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>24, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58251, REP. OF KOREA</engAddress>
+    <areaCode>58251</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>24-14, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58251, REP. OF KOREA</engAddress>
+    <areaCode>58251</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>24-15, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58251, REP. OF KOREA</engAddress>
+    <areaCode>58251</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>24-16, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58251, REP. OF KOREA</engAddress>
+    <areaCode>58251</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>24-17, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58251, REP. OF KOREA</engAddress>
+    <areaCode>58251</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>24-18, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58251, REP. OF KOREA</engAddress>
+    <areaCode>58251</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>25, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58249, REP. OF KOREA</engAddress>
+    <areaCode>58249</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>29, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58249, REP. OF KOREA</engAddress>
+    <areaCode>58249</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>31, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58249, REP. OF KOREA</engAddress>
+    <areaCode>58249</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>31-1, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58249, REP. OF KOREA</engAddress>
+    <areaCode>58249</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>33, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58249, REP. OF KOREA</engAddress>
+    <areaCode>58249</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>35, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58249, REP. OF KOREA</engAddress>
+    <areaCode>58249</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>37, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58250, REP. OF KOREA</engAddress>
+    <areaCode>58250</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>45-6, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58244, REP. OF KOREA</engAddress>
     <areaCode>58244</areaCode>
   </roadAddressEngSearchList>
   <roadAddressEngSearchList>
-    <engAddress>45-40, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
+    <engAddress>45-8, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58244, REP. OF KOREA</engAddress>
     <areaCode>58244</areaCode>
   </roadAddressEngSearchList>
   <roadAddressEngSearchList>
-    <engAddress>45-42, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
+    <engAddress>45-14, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58244, REP. OF KOREA</engAddress>
     <areaCode>58244</areaCode>
   </roadAddressEngSearchList>
   <roadAddressEngSearchList>
-    <engAddress>45-44, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
+    <engAddress>45-17, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58250, REP. OF KOREA</engAddress>
+    <areaCode>58250</areaCode>
+  </roadAddressEngSearchList>
+  <roadAddressEngSearchList>
+    <engAddress>45-28, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58244, REP. OF KOREA</engAddress>
     <areaCode>58244</areaCode>
   </roadAddressEngSearchList>
   <roadAddressEngSearchList>
-    <engAddress>45-46, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
+    <engAddress>45-30, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58244, REP. OF KOREA</engAddress>
     <areaCode>58244</areaCode>
   </roadAddressEngSearchList>
   <roadAddressEngSearchList>
-    <engAddress>45-48, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
+    <engAddress>45-32, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58244, REP. OF KOREA</engAddress>
     <areaCode>58244</areaCode>
   </roadAddressEngSearchList>
   <roadAddressEngSearchList>
-    <engAddress>45-50, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>45-52, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>47, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>49, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>49-1, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>51, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>53, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>53-1, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>55, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>55-1, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>56, Daeho-gil, Naju-si, Jeollanam-do, 58243, REP. OF KOREA</engAddress>
-    <areaCode>58243</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>57, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>58, Daeho-gil, Naju-si, Jeollanam-do, 58243, REP. OF KOREA</engAddress>
-    <areaCode>58243</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>59, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>59-5, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>59-9, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>59-15, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>59-18, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>59-20, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>59-22, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>59-24, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>59-26, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>59-28, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>59-30, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>59-32, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
-    <areaCode>58244</areaCode>
-  </roadAddressEngSearchList>
-  <roadAddressEngSearchList>
-    <engAddress>59-34, Daeho-gil, Naju-si, Jeollanam-do, 58244, REP. OF KOREA</engAddress>
+    <engAddress>45-34, Daeho-gil, Naju-si, Jeonnam-Gwangju, 58244, REP. OF KOREA</engAddress>
     <areaCode>58244</areaCode>
   </roadAddressEngSearchList>
 </RoadAddressEngSearchListResponse>

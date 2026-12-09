@@ -76,7 +76,7 @@ class RetrieveEngAddressServiceApiController
     // -------------------------------------------------------------------------------------------------------- OPENAPI
     private static final String DESCRIPTION_STATE_NAME = "The English name of the state (시/도).";
 
-    private static final String EXAMPLE_STATE_NAME = "Jeollanam-do";
+    private static final String EXAMPLE_STATE_NAME = "Jeonnam-Gwangju";
 
     private static final String DESCRIPTION_CITY_NAME = "The English name of the city (시/군/구).";
 

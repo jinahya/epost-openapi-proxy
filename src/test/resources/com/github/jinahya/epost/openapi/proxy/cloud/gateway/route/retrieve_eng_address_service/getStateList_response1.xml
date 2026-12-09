@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <StateEngListResponse>
   <cmmMsgHeader>
-    <requestMsgId></requestMsgId>
-    <responseMsgId></responseMsgId>
-    <responseTime>20240904:133904712</responseTime>
+    <requestMsgId/>
+    <responseMsgId/>
+    <responseTime>20261209:182413548</responseTime>
     <successYN>Y</successYN>
     <returnCode>00</returnCode>
-    <errMsg></errMsg>
+    <errMsg/>
   </cmmMsgHeader>
   <stateEngList>
     <stateEngName>Busan</stateEngName>
@@ -27,9 +27,6 @@
     <stateEngName>Gangwon-do</stateEngName>
   </stateEngList>
   <stateEngList>
-    <stateEngName>Gwangju</stateEngName>
-  </stateEngList>
-  <stateEngList>
     <stateEngName>Gyeonggi-do</stateEngName>
   </stateEngList>
   <stateEngList>
@@ -45,10 +42,10 @@
     <stateEngName>Jeju-do</stateEngName>
   </stateEngList>
   <stateEngList>
-    <stateEngName>Jeollanam-do</stateEngName>
+    <stateEngName>Jeonbuk-do</stateEngName>
   </stateEngList>
   <stateEngList>
-    <stateEngName>Jeonbuk-do</stateEngName>
+    <stateEngName>Jeonnam-Gwangju</stateEngName>
   </stateEngList>
   <stateEngList>
     <stateEngName>Sejong-si</stateEngName>
