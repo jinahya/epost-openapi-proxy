@@ -246,8 +246,41 @@ RedisCacheManagerBuilderCustomizer epostOpenapiProxyCaches() {
 ```
 
 전체 설정 예시는 [`src/test/resources/application.yaml`](src/test/resources/application.yaml) 를 참고한다.
-(profile 별 wire logging 설정은 [`application-development.yaml`](src/test/resources/application-development.yaml),
-[`application-production.yaml`](src/test/resources/application-production.yaml) 참고)
+
+개발 환경에서만 wire logging 을 켜는 예시 (`application-development.yaml`; `development` profile 에서 자동으로 읽힌다)
+
+```yaml
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            wiretap: true # 요청 라인에 service key 가 포함되므로, 로그 패턴에서 마스킹한다
+          httpserver:
+            wiretap: true
+```
+
+운영 환경에서는 켜지 않는다. (기본값은 `false`)
+
+wire log 는 `reactor.netty` 의 `DEBUG` 로 출력된다. `serviceKey` 를 가리는 `logback-spring.xml` 예시
+
+```xml
+<configuration>
+  <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+  <!-- the service key is masked in messages -->
+  <property name="CONSOLE_LOG_PATTERN"
+            value="%d{HH:mm:ss.SSS} %5p [%t] %logger{36} : %replace(%msg){'(?i)(servicekey=|servicekey, _genkey_1=)[^&amp;\s&quot;]+', '$1****'}%n%wEx"/>
+  <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+  <root level="info">
+    <appender-ref ref="CONSOLE"/>
+  </root>
+  <springProfile name="development">
+    <logger name="org.springframework.cloud.gateway" level="trace"/>
+    <logger name="reactor.netty" level="debug"/>
+  </springProfile>
+</configuration>
+```
 
 ## How to build
 
