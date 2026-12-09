@@ -127,8 +127,8 @@
       <scope>test</scope><!-- the cache provider is downstream's choice -->
     </dependency>
     <dependency>
-      <groupId>com.sun.xml.bind</groupId>
-      <artifactId>jaxb-impl</artifactId>
+      <groupId>org.glassfish.jaxb</groupId>
+      <artifactId>jaxb-runtime</artifactId><!-- version managed by spring-boot-dependencies -->
       <!--      <scope>test</scope>-->
       <scope>runtime</scope>
     </dependency>
