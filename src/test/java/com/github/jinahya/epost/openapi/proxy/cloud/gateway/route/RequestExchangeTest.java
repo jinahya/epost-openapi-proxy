@@ -1,7 +1,7 @@
 package com.github.jinahya.epost.openapi.proxy.cloud.gateway.route;
 
-import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_new_adress_area_cd_search_all_service.NewAddressListAreaCdSearchAllRequest;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_eng_address_service.RoadEngListRequest;
+import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_new_adress_area_cd_search_all_service.NewAddressListAreaCdSearchAllRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -26,8 +26,8 @@ class RequestExchangeTest {
                     _RouteConstants.PARAM_SERVICE_KEY + "=key%2B/%3D",
                     "srchwrd=%EC%84%9C%EC%9A%B8%20%2B%202");
             return Mono.just(response("""
-                    {"cmmMsgHeader":{"successYN":"Y","returnCode":"00"}}
-                    """));
+                                              {"cmmMsgHeader":{"successYN":"Y","returnCode":"00"}}
+                                              """));
         }).build();
 
         StepVerifier.create(request.exchange(client)).expectNextCount(1).verifyComplete();
@@ -37,8 +37,8 @@ class RequestExchangeTest {
     @Test
     void rejectsAnExplicitErrorCodeEvenWhenSuccessFlagIsSet() {
         final var client = WebClient.builder().exchangeFunction(outgoing -> Mono.just(response("""
-                {"cmmMsgHeader":{"successYN":"Y","returnCode":"03","errMsg":"No results"}}
-                """))).build();
+                                                                                                       {"cmmMsgHeader":{"successYN":"Y","returnCode":"03","errMsg":"No results"}}
+                                                                                                       """))).build();
         final var request = NewAddressListAreaCdSearchAllRequest.of(null, "Seoul", 32, 1);
 
         StepVerifier.create(request.exchange(client))
@@ -74,13 +74,13 @@ class RequestExchangeTest {
                 ClientResponse.create(HttpStatus.OK)
                         .header(HttpHeaders.CONTENT_TYPE, contentType)
                         .body("""
-                                <?xml version="1.0" encoding="UTF-8"?>
-                                <RoadEngListResponse>
-                                  <cmmMsgHeader><successYN>Y</successYN><returnCode>00</returnCode></cmmMsgHeader>
-                                  <roadEngList><roadEngName>Dado-ro</roadEngName></roadEngList>
-                                  <roadEngList><roadEngName>Daedeok-gil</roadEngName></roadEngList>
-                                </RoadEngListResponse>
-                                """)
+                                      <?xml version="1.0" encoding="UTF-8"?>
+                                      <RoadEngListResponse>
+                                        <cmmMsgHeader><successYN>Y</successYN><returnCode>00</returnCode></cmmMsgHeader>
+                                        <roadEngList><roadEngName>Dado-ro</roadEngName></roadEngList>
+                                        <roadEngList><roadEngName>Daedeok-gil</roadEngName></roadEngList>
+                                      </RoadEngListResponse>
+                                      """)
                         .build())).build();
         final var request = RoadEngListRequest.of(null, "Seoul", "Jongno-gu", "D");
 

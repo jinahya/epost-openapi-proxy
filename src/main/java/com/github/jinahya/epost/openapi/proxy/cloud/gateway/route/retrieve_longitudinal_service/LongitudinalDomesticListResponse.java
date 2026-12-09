@@ -21,6 +21,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
+
 @Setter
 @Getter
 @ToString(callSuper = true)
@@ -153,8 +154,11 @@ public class LongitudinalDomesticListResponse
 
         // -------------------------------------------------------------------------------------------------------------
         private String dlvyDate;
+
         private String dlvyTime;
+
         private String nowLc;
+
         private String processSttus;
 
         @Nullable

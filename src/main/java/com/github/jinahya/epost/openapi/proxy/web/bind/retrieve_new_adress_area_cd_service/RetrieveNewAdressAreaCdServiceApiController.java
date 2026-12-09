@@ -76,8 +76,7 @@ class RetrieveNewAdressAreaCdServiceApiController
             @RequestParam(
                     value = REQUEST_PARAM_SEARCH_SE,
                     defaultValue = NewAddressListAreaCdRequest.SEARCH_SE_ROAD
-            )
-            final NewAddressListAreaCdRequest.SearchSe searchSe,
+            ) final NewAddressListAreaCdRequest.SearchSe searchSe,
             @Parameter(
                     description = """
                             The keyword to search; must not be blank. With `road`, a road name and a building number \
@@ -87,9 +86,9 @@ class RetrieveNewAdressAreaCdServiceApiController
             )
             @RequestParam(REQUEST_PARAM_SRCHWRD) @NotBlank final String srchwrd) {
         return _Pagination.paginate(
-                        p -> NewAddressListAreaCdRequest.of(null, searchSe, srchwrd, _Pagination.COUNT_PER_PAGE, p),
-                        r -> service().exchange(r),
-                        NewAddressListAreaCdResponse::getNewAddressListAreaCdList
-                );
+                p -> NewAddressListAreaCdRequest.of(null, searchSe, srchwrd, _Pagination.COUNT_PER_PAGE, p),
+                r -> service().exchange(r),
+                NewAddressListAreaCdResponse::getNewAddressListAreaCdList
+        );
     }
 }

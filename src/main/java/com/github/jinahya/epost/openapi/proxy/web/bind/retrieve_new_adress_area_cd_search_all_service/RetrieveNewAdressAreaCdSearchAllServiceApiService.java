@@ -15,7 +15,8 @@ import org.springframework.validation.annotation.Validated;
 import reactor.core.publisher.Mono;
 
 @Validated
-@CacheConfig(cacheManager = ApiCacheNames.CACHE_MANAGER, cacheNames = ApiCacheNames.RETRIEVE_NEW_ADRESS_AREA_CD_SEARCH_ALL_SERVICE)
+@CacheConfig(cacheManager = ApiCacheNames.CACHE_MANAGER,
+             cacheNames = ApiCacheNames.RETRIEVE_NEW_ADRESS_AREA_CD_SEARCH_ALL_SERVICE)
 @Service
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 @Slf4j

@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.io.Serial;
 import java.util.Objects;
 import java.util.Optional;
+
 @Slf4j
 public class AreaCodeInfoResponse
         extends AbstractPairedResponseType<AreaCodeInfoResponse, AreaCodeInfoRequest> {

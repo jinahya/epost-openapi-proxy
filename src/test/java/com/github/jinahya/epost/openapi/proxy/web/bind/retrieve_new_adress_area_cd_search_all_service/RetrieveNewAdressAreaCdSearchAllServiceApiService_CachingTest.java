@@ -1,25 +1,25 @@
 package com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_new_adress_area_cd_search_all_service;
 
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractPairedRequestType;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.AbstractPairedResponseType;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_new_adress_area_cd_search_all_service.NewAddressListAreaCdSearchAllRequest;
 import com.github.jinahya.epost.openapi.proxy.cloud.gateway.route.retrieve_new_adress_area_cd_search_all_service.NewAddressListAreaCdSearchAllResponse;
 import com.github.jinahya.epost.openapi.proxy.web.bind.ApiCacheNames;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.autoconfigure.AutoConfigurations;
-import com.github.benmanes.caffeine.cache.Caffeine;
-import org.springframework.boot.cache.autoconfigure.CacheAutoConfiguration;
-import org.springframework.boot.cache.autoconfigure.CacheManagerCustomizer;
-import org.springframework.cache.caffeine.CaffeineCache;
-import org.springframework.boot.test.context.runner.ApplicationContextRunner;
-import org.springframework.cache.CacheManager;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.autoconfigure.AutoConfigureAfter;
+import org.springframework.boot.cache.autoconfigure.CacheAutoConfiguration;
+import org.springframework.boot.cache.autoconfigure.CacheManagerCustomizer;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.CachingConfigurer;
 import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.cache.caffeine.CaffeineCache;
 import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.context.annotation.Bean;
-import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import reactor.core.publisher.Mono;
 
 import java.time.Duration;
@@ -104,7 +104,8 @@ class RetrieveNewAdressAreaCdSearchAllServiceApiService_CachingTest {
             assertThat(counter).hasValue(2);
             final var cacheManager = context.getBean(ApiCacheNames.CACHE_MANAGER, CacheManager.class);
             assertThat(cacheManager).isInstanceOf(CaffeineCacheManager.class);
-            assertThat(cacheManager.getCacheNames()).contains(ApiCacheNames.RETRIEVE_NEW_ADRESS_AREA_CD_SEARCH_ALL_SERVICE);
+            assertThat(cacheManager.getCacheNames()).contains(
+                    ApiCacheNames.RETRIEVE_NEW_ADRESS_AREA_CD_SEARCH_ALL_SERVICE);
         });
     }
 
@@ -149,16 +150,16 @@ class RetrieveNewAdressAreaCdSearchAllServiceApiService_CachingTest {
     void cached_whenAnotherCacheManagerExists_withDefaultDeclared() {
         runner.withConfiguration(AutoConfigurations.of(AnotherCacheManager.class))
                 .withUserConfiguration(CachingEnabled.class, DefaultCacheManagerDeclared.class).run(context -> {
-            assertThat(context).hasNotFailed();
-            final var service = context.getBean(RetrieveNewAdressAreaCdSearchAllServiceApiService.class);
-            final var counter = context.getBean(CountingService.class).upstreamCalls();
-            service.exchange(request("세종로 17")).block();
-            service.exchange(request("세종로 17")).block();
-            assertThat(counter).hasValue(1);
-            assertThat(context.getBean(ApiCacheNames.CACHE_MANAGER, CacheManager.class).getCacheNames())
-                    .contains(ApiCacheNames.RETRIEVE_NEW_ADRESS_AREA_CD_SEARCH_ALL_SERVICE);
-            assertThat(context.getBean("anotherCacheManager", CacheManager.class).getCacheNames()).isEmpty();
-        });
+                    assertThat(context).hasNotFailed();
+                    final var service = context.getBean(RetrieveNewAdressAreaCdSearchAllServiceApiService.class);
+                    final var counter = context.getBean(CountingService.class).upstreamCalls();
+                    service.exchange(request("세종로 17")).block();
+                    service.exchange(request("세종로 17")).block();
+                    assertThat(counter).hasValue(1);
+                    assertThat(context.getBean(ApiCacheNames.CACHE_MANAGER, CacheManager.class).getCacheNames())
+                            .contains(ApiCacheNames.RETRIEVE_NEW_ADRESS_AREA_CD_SEARCH_ALL_SERVICE);
+                    assertThat(context.getBean("anotherCacheManager", CacheManager.class).getCacheNames()).isEmpty();
+                });
     }
 
     /**

@@ -45,6 +45,7 @@ public class AreaCodeInfoRequest
      * 사서함 주소. The value is {@value}.
      */
     public static final String DWLD_SE_4 = "4";
+
     @SuppressWarnings({
             "java:S115" // _1(...)
     })

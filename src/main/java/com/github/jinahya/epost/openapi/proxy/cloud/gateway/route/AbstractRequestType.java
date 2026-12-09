@@ -70,8 +70,8 @@ public abstract class AbstractRequestType<SELF extends AbstractRequestType<SELF>
     // -----------------------------------------------------------------------------------------------------------------
 
     /**
-     * Decodes the body of specified response; XML is read with {@link AbstractTypeUtils#XML_DECODER}, regardless of
-     * the codecs of the client, anything else with the client's codecs.
+     * Decodes the body of specified response; XML is read with {@link AbstractTypeUtils#XML_DECODER}, regardless of the
+     * codecs of the client, anything else with the client's codecs.
      */
     private static <T> Mono<T> decode(final ClientResponse response, final Class<T> type) {
         final var resolvableType = ResolvableType.forClass(type);
@@ -192,7 +192,7 @@ public abstract class AbstractRequestType<SELF extends AbstractRequestType<SELF>
         final var value = uri.toString();
         final int queryStart = value.indexOf('?') + 1;
         return URI.create(value.substring(0, queryStart)
-                + query.replace("+", "%2B") + value.substring(queryStart + query.length()));
+                                  + query.replace("+", "%2B") + value.substring(queryStart + query.length()));
     }
 
     // ----------------------------------------------------------------------------------------------- headersConfigurer

@@ -56,7 +56,8 @@ class DownloadAreaCodeServiceApiController_SpringBootIT
                 });
     }
 
-    @DisplayName("GET " + _DownloadAreaCodeServiceApiConstants.REQUEST_URI_AREA_CODE_INFO + " (default is a JSON array)")
+    @DisplayName(
+            "GET " + _DownloadAreaCodeServiceApiConstants.REQUEST_URI_AREA_CODE_INFO + " (default is a JSON array)")
     @Test
     void readAreaCodeInfo__defaultsToJsonArray() {
         webTestClient()

@@ -64,9 +64,9 @@ class RetrieveNewAdressAreaCdSearchAllServiceApiController
             @Parameter(description = "The keyword to search; must not be blank.", example = "세종로 17")
             @RequestParam(REQUEST_PARAM_SRCHWRD) @NotBlank final String srchwrd) {
         return _Pagination.paginate(
-                        p -> NewAddressListAreaCdSearchAllRequest.of(null, srchwrd, _Pagination.COUNT_PER_PAGE, p),
-                        r -> service().exchange(r),
-                        NewAddressListAreaCdSearchAllResponse::getNewAddressListAreaCdSearchAll
-                );
+                p -> NewAddressListAreaCdSearchAllRequest.of(null, srchwrd, _Pagination.COUNT_PER_PAGE, p),
+                r -> service().exchange(r),
+                NewAddressListAreaCdSearchAllResponse::getNewAddressListAreaCdSearchAll
+        );
     }
 }

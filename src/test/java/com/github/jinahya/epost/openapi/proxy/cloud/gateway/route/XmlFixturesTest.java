@@ -110,7 +110,7 @@ class XmlFixturesTest {
             for (final var field : c.getDeclaredFields()) {
                 // skip back-references (parent, requestInstance are transient) and the self-typed wrapper
                 if (Modifier.isStatic(field.getModifiers()) || Modifier.isTransient(field.getModifiers())
-                    || field.getName().equals("wrapped")) {
+                        || field.getName().equals("wrapped")) {
                     continue;
                 }
                 field.setAccessible(true);
