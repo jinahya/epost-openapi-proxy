@@ -126,7 +126,8 @@
       <artifactId>caffeine</artifactId>
       <scope>test</scope><!-- the cache provider is downstream's choice -->
     </dependency>
-    <dependency><!-- https://github.com/netty/netty/issues/12582 -->
+    <dependency>
+      <!-- https://github.com/netty/netty/issues/12582 -->
       <groupId>io.netty</groupId>
       <artifactId>netty-resolver-dns-native-macos</artifactId>
       <classifier>osx-aarch_64</classifier>
@@ -160,21 +161,25 @@
       <version>${version.org.apache.poi}</version>
       <scope>test</scope>
     </dependency>
-    <dependency><!-- https://junit.org/junit5/docs/current/user-guide/#junit-platform-suite-engine -->
+    <dependency>
+      <!-- https://junit.org/junit5/docs/current/user-guide/#junit-platform-suite-engine -->
       <groupId>org.junit.platform</groupId>
       <artifactId>junit-platform-suite-api</artifactId>
       <scope>test</scope>
     </dependency>
-    <dependency><!-- https://junit.org/junit5/docs/current/user-guide/#junit-platform-suite-engine -->
+    <dependency>
+      <!-- https://junit.org/junit5/docs/current/user-guide/#junit-platform-suite-engine -->
       <groupId>org.junit.platform</groupId>
       <artifactId>junit-platform-suite-engine</artifactId>
       <scope>test</scope>
     </dependency>
-    <dependency><!-- reads upstream XML responses -->
+    <dependency>
+      <!-- reads upstream XML responses -->
       <groupId>tools.jackson.dataformat</groupId>
       <artifactId>jackson-dataformat-xml</artifactId>
     </dependency>
-    <dependency><!-- generates META-INF/spring-configuration-metadata.json for epost.openapi.proxy.* -->
+    <dependency>
+      <!-- generates META-INF/spring-configuration-metadata.json for epost.openapi.proxy.* -->
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-configuration-processor</artifactId>
       <optional>true</optional>
@@ -185,7 +190,8 @@
       <version>1.18.48</version>
       <scope>provided</scope>
     </dependency>
-    <dependency><!-- https://search.maven.org/artifact/org.springdoc/springdoc-openapi-starter-webflux-ui -->
+    <dependency>
+      <!-- https://search.maven.org/artifact/org.springdoc/springdoc-openapi-starter-webflux-ui -->
       <groupId>org.springdoc</groupId>
       <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
       <scope>compile</scope>
@@ -210,7 +216,8 @@
       <artifactId>spring-boot-starter-webflux-test</artifactId>
       <scope>test</scope>
     </dependency>
-    <dependency><!-- Boot 4: the auto-configured WebClient.Builder lives here -->
+    <dependency>
+      <!-- Boot 4: the auto-configured WebClient.Builder lives here -->
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-webclient</artifactId>
       <scope>compile</scope>
@@ -272,7 +279,8 @@
           <artifactId>maven-site-plugin</artifactId>
           <version>3.22.0</version>
         </plugin>
-        <plugin><!-- used by maven-site-plugin -->
+        <plugin>
+          <!-- used by maven-site-plugin -->
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-surefire-report-plugin</artifactId>
           <version>${version.maven-surefire}</version>
