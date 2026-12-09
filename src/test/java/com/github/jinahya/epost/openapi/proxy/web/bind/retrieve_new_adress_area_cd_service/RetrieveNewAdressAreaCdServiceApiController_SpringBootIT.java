@@ -8,8 +8,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.springframework.hateoas.EntityModel;
-import org.springframework.hateoas.server.core.TypeReferences;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 
@@ -49,13 +47,10 @@ class RetrieveNewAdressAreaCdServiceApiController_SpringBootIT
                     Optional.ofNullable(searchSe).ifPresent(v -> b.queryParam(REQUEST_PARAM_SEARCH_SE, v));
                     return b.path(REQUEST_URI_SEARCH).queryParam(REQUEST_PARAM_SRCHWRD, srchwrd).build();
                 },
-                accept,
-                new TypeReferences.EntityModelType<>() {
-                }
+                accept
         );
         assertThat(result)
                 .isNotEmpty()
-                .map(EntityModel::getContent)
                 .doesNotContainNull()
                 .allSatisfy(this::assertValid);
     }
@@ -71,7 +66,8 @@ class RetrieveNewAdressAreaCdServiceApiController_SpringBootIT
                 .expectStatus().isOk()
                 .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_JSON)
                 .expectBody()
-                .jsonPath("$[0].zipNo").isNotEmpty();
+                .jsonPath("$[0].zipNo").isNotEmpty()
+                .jsonPath("$[0]._links").doesNotExist();
     }
 
     /**

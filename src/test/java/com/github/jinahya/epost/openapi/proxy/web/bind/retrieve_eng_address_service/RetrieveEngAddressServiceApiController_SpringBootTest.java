@@ -148,7 +148,7 @@ class RetrieveEngAddressServiceApiController_SpringBootTest
         // -------------------------------------------------------------------------------------------------------- then
         states
                 .doOnNext(m -> {
-                    log.debug("content: {}", m.getContent());
+                    log.debug("content: {}", m);
                 })
                 .doOnNext(this::validate)
                 .blockLast();
@@ -181,7 +181,7 @@ class RetrieveEngAddressServiceApiController_SpringBootTest
 
         final var found = MockServerWebExchange.from(MockServerHttpRequest.get(REQUEST_URI_STATE, STATE_NAME));
         StepVerifier.create(controllerInstance().readState(found, STATE_NAME))
-                .assertNext(model -> assertThat(model.getContent()).isSameAs(state))
+                .assertNext(content -> assertThat(content).isSameAs(state))
                 .verifyComplete();
 
         final var missing = MockServerWebExchange.from(MockServerHttpRequest.get(REQUEST_URI_STATE, "missing"));

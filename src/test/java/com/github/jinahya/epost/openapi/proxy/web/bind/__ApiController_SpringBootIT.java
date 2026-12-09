@@ -18,9 +18,6 @@ import org.springframework.boot.validation.autoconfigure.ValidationAutoConfigura
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.ResolvableType;
-import org.springframework.hateoas.EntityModel;
-import org.springframework.hateoas.config.HypermediaWebTestClientConfigurer;
-import org.springframework.hateoas.server.core.TypeReferences;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -28,12 +25,12 @@ import org.springframework.web.util.UriBuilder;
 
 import java.net.URI;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -64,59 +61,45 @@ abstract class __ApiController_SpringBootIT<CONTROLLER extends __ApiController> 
 
     // -----------------------------------------------------------------------------------------------------------------
     protected static <T> T getRandom(final List<T> list) {
-        Collections.shuffle(list);
-        return list.getFirst();
-    }
-
-    @SuppressWarnings({
-            "java:S6204" // STREAM#collect(Collectors.toList()) <> Stream#toList()
-    })
-    protected static <T> T getRandomContent(final List<EntityModel<T>> list) {
-        return getRandom(list.stream().map(EntityModel::getContent).collect(Collectors.toList()));
+        final var copy = new ArrayList<>(list);
+        Collections.shuffle(copy);
+        return copy.getFirst();
     }
 
     // -----------------------------------------------------------------------------------------------------------------
 
-    // 왜 안되는지 잘 모르겠다.
-    // https://stackoverflow.com/q/78942661/330457
-    // https://github.com/spring-projects/spring-hateoas/issues/2211
-    protected static <T> List<EntityModel<T>> readList(final Class<T> contentType, final WebTestClient client,
-                                                       final Function<UriBuilder, URI> uriFunction,
-                                                       @Nullable final String accept,
-                                                       final TypeReferences.EntityModelType<T> modelType) {
-        final var responseBody = client
+    private static WebTestClient.ResponseSpec read(final WebTestClient client,
+                                                   final Function<UriBuilder, URI> uriFunction,
+                                                   @Nullable final String accept) {
+        return client
                 .get()
                 .uri(uriFunction)
-                .headers(h -> {
-                    Optional.ofNullable(accept)
-                            .map(MediaType::valueOf)
-                            .map(List::of)
-                            .ifPresent(h::setAccept);
-                })
+                .headers(h -> Optional.ofNullable(accept)
+                        .map(MediaType::valueOf)
+                        .map(List::of)
+                        .ifPresent(h::setAccept))
                 .exchange()
-                .expectStatus().isOk()
-                .expectBodyList(modelType)
+                .expectStatus().isOk();
+    }
+
+    /**
+     * Reads a list of specified type; as a JSON array, or, with {@code application/x-ndjson}, as lines.
+     */
+    protected static <T> List<T> readList(final Class<T> contentType, final WebTestClient client,
+                                          final Function<UriBuilder, URI> uriFunction,
+                                          @Nullable final String accept) {
+        final var responseBody = read(client, uriFunction, accept)
+                .expectBodyList(contentType)
                 .returnResult()
                 .getResponseBody();
         return Objects.requireNonNull(responseBody, "responseBody is null");
     }
 
-    protected static <T> EntityModel<T> readSingle(final Class<T> contentType, final WebTestClient client,
-                                                   final Function<UriBuilder, URI> uriFunction,
-                                                   @Nullable final String accept,
-                                                   final TypeReferences.EntityModelType<T> modelType) {
-        final var responseBody = client
-                .get()
-                .uri(uriFunction)
-                .headers(h -> {
-                    Optional.ofNullable(accept)
-                            .map(MediaType::valueOf)
-                            .map(List::of)
-                            .ifPresent(h::setAccept);
-                })
-                .exchange()
-                .expectStatus().isOk()
-                .expectBody(modelType)
+    protected static <T> T readSingle(final Class<T> contentType, final WebTestClient client,
+                                      final Function<UriBuilder, URI> uriFunction,
+                                      @Nullable final String accept) {
+        final var responseBody = read(client, uriFunction, accept)
+                .expectBody(contentType)
                 .returnResult()
                 .getResponseBody();
         return Objects.requireNonNull(responseBody, "responseBody is null");
@@ -131,9 +114,7 @@ abstract class __ApiController_SpringBootIT<CONTROLLER extends __ApiController> 
         // https://stackoverflow.com/a/49496309/330457
         webTestClient = webTestClient.mutate()
                 .responseTimeout(Duration.ofSeconds(16L))
-                .build()
-                .mutateWith(hypermediaWebTestClientConfigurer)
-        ;
+                .build();
     }
 
     // -----------------------------------------------------------------------------------------------------------------
@@ -163,29 +144,14 @@ abstract class __ApiController_SpringBootIT<CONTROLLER extends __ApiController> 
     }
 
     // --------------------------------------------------------------------------------------------------- webTestClient
-    // https://stackoverflow.com/q/78942661/330457
-    protected <T> List<EntityModel<T>> readList(final Class<T> contentType, final Function<UriBuilder, URI> uriFunction,
-                                                @Nullable final String acceptValue,
-                                                final TypeReferences.EntityModelType<T> modelType) {
-        return readList(
-                contentType,
-                webTestClient(),
-                uriFunction,
-                acceptValue,
-                modelType
-        );
+    protected <T> List<T> readList(final Class<T> contentType, final Function<UriBuilder, URI> uriFunction,
+                                   @Nullable final String accept) {
+        return readList(contentType, webTestClient(), uriFunction, accept);
     }
 
-    protected <T> EntityModel<T> readSingle(final Class<T> contentType, final Function<UriBuilder, URI> uriFunction,
-                                            @Nullable final String acceptValue,
-                                            final TypeReferences.EntityModelType<T> modelType) {
-        return readSingle(
-                contentType,
-                webTestClient(),
-                uriFunction,
-                acceptValue,
-                modelType
-        );
+    protected <T> T readSingle(final Class<T> contentType, final Function<UriBuilder, URI> uriFunction,
+                               @Nullable final String accept) {
+        return readSingle(contentType, webTestClient(), uriFunction, accept);
     }
 
     // ------------------------------------------------------------------------------------------------------- validator
@@ -209,9 +175,6 @@ abstract class __ApiController_SpringBootIT<CONTROLLER extends __ApiController> 
 
     // -----------------------------------------------------------------------------------------------------------------
     private Class<CONTROLLER> controllerClass;
-
-    @Autowired
-    private HypermediaWebTestClientConfigurer hypermediaWebTestClientConfigurer;
 
     @Autowired
     @Accessors(fluent = true)

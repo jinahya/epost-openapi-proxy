@@ -77,10 +77,10 @@ class DownloadAreaCodeServiceApiController_SpringBootTest
 
         final var duration =
                 StepVerifier.create(controllerInstance().readAreaCodeInfo(exchange))
-                        .expectNextMatches(e -> e.getContent().getRequestDwldSe() == AreaCodeInfoRequest.DwldSe._1)
-                        .expectNextMatches(e -> e.getContent().getRequestDwldSe() == AreaCodeInfoRequest.DwldSe._2)
-                        .expectNextMatches(e -> e.getContent().getRequestDwldSe() == AreaCodeInfoRequest.DwldSe._3)
-                        .expectNextMatches(e -> e.getContent().getRequestDwldSe() == AreaCodeInfoRequest.DwldSe._4)
+                        .expectNextMatches(e -> e.getRequestDwldSe() == AreaCodeInfoRequest.DwldSe._1)
+                        .expectNextMatches(e -> e.getRequestDwldSe() == AreaCodeInfoRequest.DwldSe._2)
+                        .expectNextMatches(e -> e.getRequestDwldSe() == AreaCodeInfoRequest.DwldSe._3)
+                        .expectNextMatches(e -> e.getRequestDwldSe() == AreaCodeInfoRequest.DwldSe._4)
                         .expectComplete()
                         .verify();
     }
@@ -113,7 +113,7 @@ class DownloadAreaCodeServiceApiController_SpringBootTest
                 .block();
 
         final var duration = StepVerifier.create(controllerInstance().readAreaCodeInfo(exchange, dwldSe))
-                .expectNextMatches(e -> e.getContent().getRequestDwldSe() == dwldSe)
+                .expectNextMatches(e -> e.getRequestDwldSe() == dwldSe)
                 .expectComplete()
                 .verify();
     }

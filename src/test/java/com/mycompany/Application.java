@@ -10,17 +10,7 @@ import org.springframework.cache.annotation.CachingConfigurer;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
-import org.springframework.hateoas.config.EnableHypermediaSupport;
-import org.springframework.hateoas.support.WebStack;
 
-@EnableHypermediaSupport(
-        type = {
-                EnableHypermediaSupport.HypermediaType.HAL
-        },
-        stacks = {
-                WebStack.WEBFLUX
-        }
-)
 @ComponentScan(
         basePackageClasses = {
                 com.mycompany.Application.class,

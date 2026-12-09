@@ -16,9 +16,6 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.springframework.hateoas.EntityModel;
-import org.springframework.hateoas.MediaTypes;
-import org.springframework.hateoas.server.core.TypeReferences;
 import org.springframework.http.MediaType;
 
 import java.util.Objects;
@@ -49,6 +46,7 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
     private static Stream<String> getMediaTypeStreamForCollection() {
         return Stream.of(
                 null,
+                MediaType.APPLICATION_JSON_VALUE,
                 MediaType.APPLICATION_NDJSON_VALUE
         );
     }
@@ -56,7 +54,7 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
     private static Stream<String> getMediaTypeStreamForItem() {
         return Stream.of(
                 null,
-                MediaTypes.HAL_JSON_VALUE
+                MediaType.APPLICATION_JSON_VALUE
         );
     }
 
@@ -90,11 +88,6 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
         assertValid(content);
     }
 
-    private <T> void validate(final EntityModel<T> model) {
-        Objects.requireNonNull(model, "model is null");
-        validate(Objects.requireNonNull(model.getContent(), "model.content is null"));
-    }
-
     // -----------------------------------------------------------------------------------------------------------------
     private static StateEngList state = null;
 
@@ -117,9 +110,7 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
         final var states = readList(
                 StateEngList.class,
                 b -> b.path(_RetrieveEngAddressServiceApiConstants.REQUEST_URI_STATES).build(),
-                accept,
-                new TypeReferences.EntityModelType<>() {
-                }
+                accept
         );
         // -------------------------------------------------------------------------------------------------------- then
         assertThat(states)
@@ -129,9 +120,9 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
                     validate(m);
                 });
         // Sejong-si (a special self-governing city) has no cities/districts; it'd make the following steps empty
-        state = getRandomContent(
+        state = getRandom(
                 states.stream()
-                        .filter(m -> !STATES_WITHOUT_CITIES.contains(m.getContent().getStateEngName()))
+                        .filter(m -> !STATES_WITHOUT_CITIES.contains(m.getStateEngName()))
                         .toList()
         );
     }
@@ -146,16 +137,14 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
                 StateEngList.class,
                 b -> b.path(_RetrieveEngAddressServiceApiConstants.REQUEST_URI_STATE)
                         .build(state().getStateEngName()),
-                accept,
-                new TypeReferences.EntityModelType<>() {
-                }
+                accept
         );
         // -------------------------------------------------------------------------------------------------------- then
         validate(state);
     }
 
     @Order(ORDER_STATE)
-    @DisplayName("GET /.../states/{stateName} (application/json)")
+    @DisplayName("GET /.../states/{stateName} (application/json, no _links)")
     @Test
     void readState__applicationJson() {
         webTestClient()
@@ -168,7 +157,7 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
                 .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_JSON)
                 .expectBody()
                 .jsonPath("$.stateEngName").isEqualTo(state().getStateEngName())
-                .jsonPath("$._links.self.href").isNotEmpty();
+                .jsonPath("$._links").doesNotExist();
     }
 
     @Order(ORDER_STATE)
@@ -204,9 +193,7 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
         final var cities = readList(
                 CityEngList.class,
                 b -> b.path(REQUEST_URI_CITIES).build(state().getStateEngName()),
-                accept,
-                new TypeReferences.EntityModelType<>() {
-                }
+                accept
         );
         // -------------------------------------------------------------------------------------------------------- then
         assertThat(cities)
@@ -215,7 +202,7 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
                 .allSatisfy(m -> {
                     validate(m);
                 });
-        city = getRandomContent(cities);
+        city = getRandom(cities);
     }
 
     @Order(ORDER_CITY)
@@ -227,9 +214,7 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
         final var city = readSingle(
                 CityEngList.class,
                 b -> b.path(REQUEST_URI_CITY).build(state().getStateEngName(), city().getCityEngName()),
-                accept,
-                new TypeReferences.EntityModelType<>() {
-                }
+                accept
         );
         // -------------------------------------------------------------------------------------------------------- then
         validate(city);
@@ -255,16 +240,14 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
         final var roads = readList(
                 RoadEngList.class,
                 b -> b.path(REQUEST_URI_ROADS).build(state().getStateEngName(), city().getCityEngName()),
-                accept,
-                new TypeReferences.EntityModelType<>() {
-                }
+                accept
         );
         // -------------------------------------------------------------------------------------------------------- then
         assertThat(roads)
                 .isNotEmpty()
                 .doesNotContainNull()
                 .allSatisfy(m -> validate(m));
-        road = getRandomContent(roads);
+        road = getRandom(roads);
     }
 
     @Order(ORDER_ROAD)
@@ -277,9 +260,7 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
                 RoadEngList.class,
                 b -> b.path(REQUEST_URI_ROAD)
                         .build(state().getStateEngName(), city().getCityEngName(), road().getRoadEngName()),
-                accept,
-                new TypeReferences.EntityModelType<>() {
-                }
+                accept
         );
         // -------------------------------------------------------------------------------------------------------- then
         validate(road);
@@ -296,9 +277,7 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
                 RoadAddressEngSearchList.class,
                 b -> b.path(REQUEST_URI_ROAD_ADDRESSES)
                         .build(state().getStateEngName(), city().getCityEngName(), road().getRoadEngName()),
-                accept,
-                new TypeReferences.EntityModelType<>() {
-                }
+                accept
         );
         // -------------------------------------------------------------------------------------------------------- then
         assertThat(roadAddresses)
@@ -329,9 +308,7 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
         final var districts = readList(
                 DistrictEngList.class,
                 b -> b.path(REQUEST_URI_DISTRICTS).build(state().getStateEngName(), city().getCityEngName()),
-                accept,
-                new TypeReferences.EntityModelType<>() {
-                }
+                accept
         );
         assertThat(districts)
                 .isNotEmpty()
@@ -340,7 +317,7 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
                     validate(v);
                 });
         // -------------------------------------------------------------------------------------------------------- then
-        district = getRandomContent(districts);
+        district = getRandom(districts);
     }
 
     @Order(ORDER_DISTRICT)
@@ -353,9 +330,7 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
                 DistrictEngList.class,
                 b -> b.path(REQUEST_URI_DISTRICT)
                         .build(state().getStateEngName(), city().getCityEngName(), district().getDistrictEngName()),
-                accept,
-                new TypeReferences.EntityModelType<>() {
-                }
+                accept
         );
         // -------------------------------------------------------------------------------------------------------- then
         validate(district);
@@ -372,9 +347,7 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
                 LandAddressEngSearchList.class,
                 b -> b.path(REQUEST_URI_DISTRICT_ADDRESSES)
                         .build(state().getStateEngName(), city().getCityEngName(), district().getDistrictEngName()),
-                accept,
-                new TypeReferences.EntityModelType<>() {
-                }
+                accept
         );
         // -------------------------------------------------------------------------------------------------------- then
         assertThat(districtAddresses)

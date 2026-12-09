@@ -28,9 +28,9 @@ class OpenApiConfiguration {
     static final String DESCRIPTION = """
             A proxy for the OpenAPI services of [openapi.epost.go.kr](http://openapi.epost.go.kr).
 
-            The `/api/**` operations are resource-oriented views (HAL) over the upstream services. Operations that \
-            return multiple items stream each item as a line with `application/x-ndjson`, or return a JSON array with \
-            `application/hal+json` (or `application/json`).
+            The `/api/**` operations are resource-oriented, plain JSON, views over the upstream services. Operations \
+            that return multiple items return a JSON array with `application/json` (the default), or stream each item \
+            as a line with `application/x-ndjson`.
 
             Failures of the upstream (including non-`00` `returnCode`s) are responded with `502 Bad Gateway`.""";
 

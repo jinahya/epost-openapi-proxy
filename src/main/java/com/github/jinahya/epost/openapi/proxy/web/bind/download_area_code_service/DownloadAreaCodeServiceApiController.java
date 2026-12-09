@@ -18,9 +18,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.reactivestreams.Publisher;
 import org.springframework.core.io.buffer.DataBuffer;
-import org.springframework.hateoas.EntityModel;
-import org.springframework.hateoas.Link;
-import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -29,13 +26,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ServerWebExchange;
-import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -61,29 +56,12 @@ class DownloadAreaCodeServiceApiController
             `3` for 범위 주소 (ranged addresses), \
             `4` for 사서함 주소 (P.O. box addresses).""";
 
-    private static Iterable<Link> links(final AreaCodeInfoResponse response) {
-        final var request = response.getRequestInstance();
-        return List.of(
-                Link.of(UriComponentsBuilder.fromPath(_DownloadAreaCodeServiceApiConstants.REQUEST_URI_DWLD_SE)
-                                .build(request.getDwldSe().text())
-                                .toString())
-                        .withSelfRel(),
-                Link.of(UriComponentsBuilder.fromPath(_DownloadAreaCodeServiceApiConstants.REQUEST_URI_FILE)
-                                .build(request.getDwldSe().text())
-                                .toString())
-                        .withRel(_DownloadAreaCodeServiceApiConstants.REL_FILE)
-                        .withTitle("The URL of the file"),
-                Link.of(UriComponentsBuilder.fromPath(_DownloadAreaCodeServiceApiConstants.REQUEST_URI_FILE_CONTENT)
-                                .build(request.getDwldSe().text())
-                                .toString())
-                        .withRel(_DownloadAreaCodeServiceApiConstants.REL_FILE_CONTENT)
-                        .withTitle("The content of the file")
-        );
-    }
-
-    private EntityModel<AreaCodeInfoResponse> model(final AreaCodeInfoResponse response) {
-        response.setCmmMsgHeader(null);
-        return EntityModel.of(response, links(response));
+    /**
+     * Clears the {@link AreaCodeInfoResponse#getCmmMsgHeader() cmmMsgHeader}, which is only meaningful for the
+     * upstream, of specified response.
+     */
+    private static AreaCodeInfoResponse content(final AreaCodeInfoResponse response) {
+        return response.cmmMsgHeader(null);
     }
 
     private Publisher<DataBuffer> getFileContentPublisher(final DwldSe dwldSe,
@@ -117,23 +95,22 @@ class DownloadAreaCodeServiceApiController
     @ApiResponse(
             responseCode = "200",
             description = """
-                    Area code infos; streamed, one per line, with `application/x-ndjson`, or as a JSON array with \
-                    `application/hal+json` (or `application/json`)."""
+                    Area code infos; as a JSON array with `application/json`, or streamed, one per line, with \
+                    `application/x-ndjson`."""
     )
     @GetMapping(
             path = {
                     _DownloadAreaCodeServiceApiConstants.REQUEST_URI_AREA_CODE_INFO
             },
             produces = {
-                    MediaType.APPLICATION_NDJSON_VALUE,
-                    MediaTypes.HAL_JSON_VALUE,
-                    MediaType.APPLICATION_JSON_VALUE
+                    MediaType.APPLICATION_JSON_VALUE,
+                    MediaType.APPLICATION_NDJSON_VALUE
             }
     )
-    Flux<EntityModel<AreaCodeInfoResponse>> readAreaCodeInfo(final ServerWebExchange exchange) {
+    Flux<AreaCodeInfoResponse> readAreaCodeInfo(final ServerWebExchange exchange) {
         return Flux.fromArray(DwldSe.values())
                 .flatMapSequential(v -> service().exchange(AreaCodeInfoRequest.of(v)))
-                .map(this::model);
+                .map(DownloadAreaCodeServiceApiController::content);
     }
 
     // ------------------------------------------------------------------------------------------------------- /{dwldSe}
@@ -157,18 +134,16 @@ class DownloadAreaCodeServiceApiController
                     _DownloadAreaCodeServiceApiConstants.REQUEST_URI_DWLD_SE
             },
             produces = {
-                    MediaTypes.HAL_JSON_VALUE,
                     MediaType.APPLICATION_JSON_VALUE
             }
     )
-    Mono<EntityModel<AreaCodeInfoResponse>> readAreaCodeInfo(
+    Mono<AreaCodeInfoResponse> readAreaCodeInfo(
             final ServerWebExchange exchange,
             @Parameter(description = DESCRIPTION_DWLD_SE)
             @PathVariable(_DownloadAreaCodeServiceApiConstants.PATH_NAME_DWLD_SE) final DwldSe dwldSe) {
         return service()
                 .exchange(AreaCodeInfoRequest.of(dwldSe))
-                .map(r -> r.cmmMsgHeader(null))
-                .map(this::model);
+                .map(DownloadAreaCodeServiceApiController::content);
     }
 
     // -------------------------------------------------------------------------------------------------- /{dwldSe}/file
@@ -208,7 +183,6 @@ class DownloadAreaCodeServiceApiController
             @PathVariable(_DownloadAreaCodeServiceApiConstants.PATH_NAME_DWLD_SE) final DwldSe dwldSe) {
         return service()
                 .exchange(AreaCodeInfoRequest.of(dwldSe))
-                .map(v -> v.cmmMsgHeader(null))
                 .map(AreaCodeInfoResponse::getFile);
     }
 

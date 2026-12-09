@@ -13,17 +13,12 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.hateoas.EntityModel;
-import org.springframework.hateoas.Link;
-import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Flux;
-
-import java.util.List;
 
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_new_adress_area_cd_service._RetrieveNewAdressAreaCdServiceApiConstants.REQUEST_PARAM_SEARCH_SE;
 import static com.github.jinahya.epost.openapi.proxy.web.bind.retrieve_new_adress_area_cd_service._RetrieveNewAdressAreaCdServiceApiConstants.REQUEST_PARAM_SRCHWRD;
@@ -44,15 +39,6 @@ class RetrieveNewAdressAreaCdServiceApiController
     // ---------------------------------------------------------------------------------------------------- CONSTRUCTORS
 
     // -----------------------------------------------------------------------------------------------------------------
-    private Iterable<Link> links(final NewAddressListAreaCdResponse.NewAddressListAreaCd content) {
-        return List.of(
-        );
-    }
-
-    private EntityModel<NewAddressListAreaCdResponse.NewAddressListAreaCd> model(
-            final NewAddressListAreaCdResponse.NewAddressListAreaCd content) {
-        return EntityModel.of(content, links(content));
-    }
 
     // -----------------------------------------------------------------------------------------------------------------
     @Operation(
@@ -65,8 +51,8 @@ class RetrieveNewAdressAreaCdServiceApiController
     @ApiResponse(
             responseCode = "200",
             description = """
-                    Matching addresses, of all pages; streamed, one per line, with `application/x-ndjson`, or as a \
-                    JSON array with `application/hal+json` (or `application/json`)."""
+                    Matching addresses, of all pages; as a JSON array with `application/json`, or streamed, one \
+                    per line, with `application/x-ndjson`."""
     )
     @ApiResponse(
             responseCode = "400",
@@ -76,12 +62,11 @@ class RetrieveNewAdressAreaCdServiceApiController
     @GetMapping(
             path = REQUEST_URI_SEARCH,
             produces = {
-                    MediaType.APPLICATION_NDJSON_VALUE,
-                    MediaTypes.HAL_JSON_VALUE,
-                    MediaType.APPLICATION_JSON_VALUE
+                    MediaType.APPLICATION_JSON_VALUE,
+                    MediaType.APPLICATION_NDJSON_VALUE
             }
     )
-    Flux<EntityModel<NewAddressListAreaCdResponse.NewAddressListAreaCd>> search(
+    Flux<NewAddressListAreaCdResponse.NewAddressListAreaCd> search(
             final ServerWebExchange exchange,
             @Parameter(
                     description = """
@@ -105,7 +90,6 @@ class RetrieveNewAdressAreaCdServiceApiController
                         p -> NewAddressListAreaCdRequest.of(null, searchSe, srchwrd, _Pagination.COUNT_PER_PAGE, p),
                         r -> service().exchange(r),
                         NewAddressListAreaCdResponse::getNewAddressListAreaCdList
-                )
-                .map(this::model);
+                );
     }
 }
