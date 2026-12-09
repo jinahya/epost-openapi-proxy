@@ -25,6 +25,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
 import org.springframework.mock.web.server.MockServerWebExchange;
 import org.springframework.test.context.ContextConfiguration;
@@ -184,8 +185,11 @@ class RetrieveEngAddressServiceApiController_SpringBootTest
                 .verifyComplete();
 
         final var missing = MockServerWebExchange.from(MockServerHttpRequest.get(REQUEST_URI_STATE, "missing"));
-        StepVerifier.create(controllerInstance().readState(missing, "missing")).verifyComplete();
-        assertThat(missing.getResponse().getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        StepVerifier.create(controllerInstance().readState(missing, "missing"))
+                .expectErrorSatisfies(e -> assertThat(e)
+                        .isInstanceOfSatisfying(ResponseStatusException.class,
+                                                rse -> assertThat(rse.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND)))
+                .verify();
     }
 
     // ----------------------------------------------------------------------------------------- /.../{stateName}/cities

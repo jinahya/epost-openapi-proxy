@@ -38,6 +38,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Flux;
@@ -106,18 +107,20 @@ class RetrieveEngAddressServiceApiController
 
     private static final String DESCRIPTION_OK_MULTIPLE = """
             Matching items; streamed, one per line, with `application/x-ndjson`, or as a JSON array with \
-            `application/hal+json`.""";
+            `application/hal+json` (or `application/json`).""";
 
     private static final String DESCRIPTION_OK_SINGLE = "The matching item.";
 
     private static final String DESCRIPTION_NOT_FOUND = "No matching item.";
 
     // -----------------------------------------------------------------------------------------------------------------
+    /**
+     * Returns the first of specified matches, or an error of {@link HttpStatus#NOT_FOUND}, which is rendered as an
+     * error response (e.g. an RFC 9457 problem detail), when there is none.
+     */
     private static <T> Mono<T> firstOrNotFound(final ServerWebExchange exchange, final Flux<T> matches) {
-        return matches.next().switchIfEmpty(Mono.defer(() -> {
-            exchange.getResponse().setStatusCode(HttpStatus.NOT_FOUND);
-            return Mono.empty();
-        }));
+        return matches.next().switchIfEmpty(Mono.error(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "no match for " + exchange.getRequest().getPath().value())));
     }
 
     // ---------------------------------------------------------------------------------------------------- CONSTRUCTORS
@@ -162,7 +165,8 @@ class RetrieveEngAddressServiceApiController
             path = REQUEST_URI_STATES,
             produces = {
                     MediaType.APPLICATION_NDJSON_VALUE,
-                    MediaTypes.HAL_JSON_VALUE
+                    MediaTypes.HAL_JSON_VALUE,
+                    MediaType.APPLICATION_JSON_VALUE
             }
     )
     Flux<EntityModel<StateEngListResponse.StateEngList>> readStates(final ServerWebExchange exchange) {
@@ -180,7 +184,8 @@ class RetrieveEngAddressServiceApiController
     @GetMapping(
             path = REQUEST_URI_STATE,
             produces = {
-                    MediaTypes.HAL_JSON_VALUE
+                    MediaTypes.HAL_JSON_VALUE,
+                    MediaType.APPLICATION_JSON_VALUE
             }
     )
     Mono<EntityModel<StateEngListResponse.StateEngList>> readState(
@@ -247,7 +252,8 @@ class RetrieveEngAddressServiceApiController
             path = REQUEST_URI_CITIES,
             produces = {
                     MediaType.APPLICATION_NDJSON_VALUE,
-                    MediaTypes.HAL_JSON_VALUE
+                    MediaTypes.HAL_JSON_VALUE,
+                    MediaType.APPLICATION_JSON_VALUE
             }
     )
     Flux<EntityModel<CityEngListResponse.CityEngList>> readCities(
@@ -268,7 +274,8 @@ class RetrieveEngAddressServiceApiController
     @GetMapping(
             path = REQUEST_URI_CITY,
             produces = {
-                    MediaTypes.HAL_JSON_VALUE
+                    MediaTypes.HAL_JSON_VALUE,
+                    MediaType.APPLICATION_JSON_VALUE
             }
     )
     Mono<EntityModel<CityEngListResponse.CityEngList>> readCity(
@@ -338,7 +345,8 @@ class RetrieveEngAddressServiceApiController
             path = _RetrieveEngAddressServiceApiConstants.REQUEST_URI_DISTRICTS,
             produces = {
                     MediaType.APPLICATION_NDJSON_VALUE,
-                    MediaTypes.HAL_JSON_VALUE
+                    MediaTypes.HAL_JSON_VALUE,
+                    MediaType.APPLICATION_JSON_VALUE
             }
     )
     Flux<EntityModel<DistrictEngListResponse.DistrictEngList>> readDistricts(
@@ -361,7 +369,8 @@ class RetrieveEngAddressServiceApiController
     @GetMapping(
             path = _RetrieveEngAddressServiceApiConstants.REQUEST_URI_DISTRICT,
             produces = {
-                    MediaTypes.HAL_JSON_VALUE
+                    MediaTypes.HAL_JSON_VALUE,
+                    MediaType.APPLICATION_JSON_VALUE
             }
     )
     Mono<EntityModel<DistrictEngListResponse.DistrictEngList>> readDistrict(
@@ -423,7 +432,8 @@ class RetrieveEngAddressServiceApiController
             path = REQUEST_URI_DISTRICT_ADDRESSES,
             produces = {
                     MediaType.APPLICATION_NDJSON_VALUE,
-                    MediaTypes.HAL_JSON_VALUE
+                    MediaTypes.HAL_JSON_VALUE,
+                    MediaType.APPLICATION_JSON_VALUE
             }
     )
     Flux<EntityModel<LandAddressEngSearchList>> readDistrictAddresses(
@@ -497,7 +507,8 @@ class RetrieveEngAddressServiceApiController
             path = REQUEST_URI_ROADS,
             produces = {
                     MediaType.APPLICATION_NDJSON_VALUE,
-                    MediaTypes.HAL_JSON_VALUE
+                    MediaTypes.HAL_JSON_VALUE,
+                    MediaType.APPLICATION_JSON_VALUE
             }
     )
     Flux<EntityModel<RoadEngListResponse.RoadEngList>> readRoads(
@@ -521,7 +532,8 @@ class RetrieveEngAddressServiceApiController
     @GetMapping(
             path = REQUEST_URI_ROAD,
             produces = {
-                    MediaTypes.HAL_JSON_VALUE
+                    MediaTypes.HAL_JSON_VALUE,
+                    MediaType.APPLICATION_JSON_VALUE
             }
     )
     Mono<EntityModel<RoadEngListResponse.RoadEngList>> readRoad(
@@ -585,7 +597,8 @@ class RetrieveEngAddressServiceApiController
             path = REQUEST_URI_ROAD_ADDRESSES,
             produces = {
                     MediaType.APPLICATION_NDJSON_VALUE,
-                    MediaTypes.HAL_JSON_VALUE
+                    MediaTypes.HAL_JSON_VALUE,
+                    MediaType.APPLICATION_JSON_VALUE
             }
     )
     Flux<EntityModel<RoadAddressEngSearchListResponse.RoadAddressEngSearchList>> readRoadAddresses(

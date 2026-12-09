@@ -12,7 +12,9 @@ class HateoasConfiguration {
     @Bean
     HalConfiguration halConfiguration() {
         return new HalConfiguration()
+                // render HAL also for these; otherwise there is no encoder for EntityModel with them
                 .withMediaType(MediaType.APPLICATION_NDJSON)
+                .withMediaType(MediaType.APPLICATION_JSON)
                 .withMapperBuilderCustomizer(b -> b
 //                        .disable(SerializationFeature.INDENT_OUTPUT)
                                                      .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)

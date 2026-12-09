@@ -72,12 +72,12 @@ class DownloadAreaCodeServiceApiController
                                 .build(request.getDwldSe().text())
                                 .toString())
                         .withRel(_DownloadAreaCodeServiceApiConstants.REL_FILE)
-                        .withTitle("/:file/text()"),
+                        .withTitle("The URL of the file"),
                 Link.of(UriComponentsBuilder.fromPath(_DownloadAreaCodeServiceApiConstants.REQUEST_URI_FILE_CONTENT)
                                 .build(request.getDwldSe().text())
                                 .toString())
                         .withRel(_DownloadAreaCodeServiceApiConstants.REL_FILE_CONTENT)
-                        .withTitle("/:file's content")
+                        .withTitle("The content of the file")
         );
     }
 
@@ -118,7 +118,7 @@ class DownloadAreaCodeServiceApiController
             responseCode = "200",
             description = """
                     Area code infos; streamed, one per line, with `application/x-ndjson`, or as a JSON array with \
-                    `application/hal+json`."""
+                    `application/hal+json` (or `application/json`)."""
     )
     @GetMapping(
             path = {
@@ -126,7 +126,8 @@ class DownloadAreaCodeServiceApiController
             },
             produces = {
                     MediaType.APPLICATION_NDJSON_VALUE,
-                    MediaTypes.HAL_JSON_VALUE
+                    MediaTypes.HAL_JSON_VALUE,
+                    MediaType.APPLICATION_JSON_VALUE
             }
     )
     Flux<EntityModel<AreaCodeInfoResponse>> readAreaCodeInfo(final ServerWebExchange exchange) {
@@ -156,7 +157,8 @@ class DownloadAreaCodeServiceApiController
                     _DownloadAreaCodeServiceApiConstants.REQUEST_URI_DWLD_SE
             },
             produces = {
-                    MediaTypes.HAL_JSON_VALUE
+                    MediaTypes.HAL_JSON_VALUE,
+                    MediaType.APPLICATION_JSON_VALUE
             }
     )
     Mono<EntityModel<AreaCodeInfoResponse>> readAreaCodeInfo(
@@ -186,7 +188,10 @@ class DownloadAreaCodeServiceApiController
     @ApiResponse(
             responseCode = "200",
             description = "The URL of the file.",
-            content = @Content(mediaType = MediaType.TEXT_PLAIN_VALUE, schema = @Schema(type = "string", format = "uri"))
+            content = @Content(
+                    mediaType = MediaType.TEXT_PLAIN_VALUE,
+                    schema = @Schema(type = "string", format = "uri")
+            )
     )
     @ApiResponse(responseCode = "400", description = DESCRIPTION_BAD_REQUEST, content = @Content)
     @GetMapping(
@@ -234,11 +239,11 @@ class DownloadAreaCodeServiceApiController
             ),
             content = {
                     @Content(
-                            mediaType = MediaType.APPLICATION_OCTET_STREAM_VALUE,
+                            mediaType = "application/zip",
                             schema = @Schema(type = "string", format = "binary")
                     ),
                     @Content(
-                            mediaType = "application/zip",
+                            mediaType = MediaType.APPLICATION_OCTET_STREAM_VALUE,
                             schema = @Schema(type = "string", format = "binary")
                     )
             }
@@ -249,8 +254,9 @@ class DownloadAreaCodeServiceApiController
                     _DownloadAreaCodeServiceApiConstants.REQUEST_URI_FILE_CONTENT
             },
             produces = {
-                    MediaType.APPLICATION_OCTET_STREAM_VALUE,
-                    "application/zip"
+                    // the first one is used unless the client asks for the other; all files are zip archives
+                    "application/zip",
+                    MediaType.APPLICATION_OCTET_STREAM_VALUE
             }
     )
     Publisher<DataBuffer> readAreaCodeInfoFileContent(

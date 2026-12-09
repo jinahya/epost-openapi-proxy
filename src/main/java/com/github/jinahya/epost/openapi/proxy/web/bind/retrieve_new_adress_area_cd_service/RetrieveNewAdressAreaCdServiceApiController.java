@@ -66,7 +66,7 @@ class RetrieveNewAdressAreaCdServiceApiController
             responseCode = "200",
             description = """
                     Matching addresses, of all pages; streamed, one per line, with `application/x-ndjson`, or as a \
-                    JSON array with `application/hal+json`."""
+                    JSON array with `application/hal+json` (or `application/json`)."""
     )
     @ApiResponse(
             responseCode = "400",
@@ -77,16 +77,21 @@ class RetrieveNewAdressAreaCdServiceApiController
             path = REQUEST_URI_SEARCH,
             produces = {
                     MediaType.APPLICATION_NDJSON_VALUE,
-                    MediaTypes.HAL_JSON_VALUE
+                    MediaTypes.HAL_JSON_VALUE,
+                    MediaType.APPLICATION_JSON_VALUE
             }
     )
     Flux<EntityModel<NewAddressListAreaCdResponse.NewAddressListAreaCd>> search(
             final ServerWebExchange exchange,
             @Parameter(
                     description = """
-                            The kind of the keyword; `road` for 도로명 (default), `dong` for 동(읍/면)명, `post` for 우편번호."""
+                            The kind of the keyword; `road` for 도로명 (default), `dong` for 동(읍/면)명, \
+                            `post` for 우편번호."""
             )
-            @RequestParam(value = REQUEST_PARAM_SEARCH_SE, defaultValue = NewAddressListAreaCdRequest.SEARCH_SE_ROAD)
+            @RequestParam(
+                    value = REQUEST_PARAM_SEARCH_SE,
+                    defaultValue = NewAddressListAreaCdRequest.SEARCH_SE_ROAD
+            )
             final NewAddressListAreaCdRequest.SearchSe searchSe,
             @Parameter(
                     description = """

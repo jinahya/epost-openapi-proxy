@@ -63,14 +63,15 @@ class RetrieveNewAdressAreaCdSearchAllServiceApiController
             responseCode = "200",
             description = """
                     Matching addresses, of all pages; streamed, one per line, with `application/x-ndjson`, or as a \
-                    JSON array with `application/hal+json`."""
+                    JSON array with `application/hal+json` (or `application/json`)."""
     )
     @ApiResponse(responseCode = "400", description = "Missing, or blank, `srchwrd`.", content = @Content)
     @GetMapping(
             path = REQUEST_URI_SEARCH,
             produces = {
                     MediaType.APPLICATION_NDJSON_VALUE,
-                    MediaTypes.HAL_JSON_VALUE
+                    MediaTypes.HAL_JSON_VALUE,
+                    MediaType.APPLICATION_JSON_VALUE
             }
     )
     Flux<EntityModel<NewAddressListAreaCdSearchAll>> search(

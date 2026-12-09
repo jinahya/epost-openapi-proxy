@@ -30,7 +30,7 @@ class OpenApiConfiguration {
 
             The `/api/**` operations are resource-oriented views (HAL) over the upstream services. Operations that \
             return multiple items stream each item as a line with `application/x-ndjson`, or return a JSON array with \
-            `application/hal+json`.
+            `application/hal+json` (or `application/json`).
 
             Failures of the upstream (including non-`00` `returnCode`s) are responded with `502 Bad Gateway`.""";
 

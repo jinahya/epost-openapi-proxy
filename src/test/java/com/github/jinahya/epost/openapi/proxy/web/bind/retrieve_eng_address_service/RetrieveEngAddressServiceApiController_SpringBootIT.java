@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -151,6 +152,36 @@ class RetrieveEngAddressServiceApiController_SpringBootIT
         );
         // -------------------------------------------------------------------------------------------------------- then
         validate(state);
+    }
+
+    @Order(ORDER_STATE)
+    @DisplayName("GET /.../states/{stateName} (application/json)")
+    @Test
+    void readState__applicationJson() {
+        webTestClient()
+                .get()
+                .uri(b -> b.path(_RetrieveEngAddressServiceApiConstants.REQUEST_URI_STATE)
+                        .build(state().getStateEngName()))
+                .accept(MediaType.APPLICATION_JSON)
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_JSON)
+                .expectBody()
+                .jsonPath("$.stateEngName").isEqualTo(state().getStateEngName())
+                .jsonPath("$._links.self.href").isNotEmpty();
+    }
+
+    @Order(ORDER_STATE)
+    @DisplayName("GET /.../states/{stateName} (unknown) -> 404")
+    @Test
+    void readState__notFound() {
+        webTestClient()
+                .get()
+                .uri(b -> b.path(_RetrieveEngAddressServiceApiConstants.REQUEST_URI_STATE).build("Nowhere"))
+                .exchange()
+                .expectStatus().isNotFound()
+                .expectBody()
+                .jsonPath("$.status").isEqualTo(404);
     }
 
     // -----------------------------------------------------------------------------------------------------------------

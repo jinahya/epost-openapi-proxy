@@ -19,7 +19,10 @@ import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.MediaTypes;
 import org.springframework.hateoas.server.core.TypeReferences;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+
+import java.net.URI;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -81,7 +84,66 @@ class DownloadAreaCodeServiceApiController_SpringBootIT
         ;
     }
 
+    @DisplayName("GET " + _DownloadAreaCodeServiceApiConstants.REQUEST_URI_DWLD_SE + " (application/json)")
+    @Test
+    void readAreaCodeInfo__applicationJson() {
+        webTestClient()
+                .get()
+                .uri(b -> b.path(_DownloadAreaCodeServiceApiConstants.REQUEST_URI_DWLD_SE)
+                        .build(AreaCodeInfoRequest.DwldSe._1.text()))
+                .accept(MediaType.APPLICATION_JSON)
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_JSON)
+                .expectBody()
+                .jsonPath("$._links.self.href").isNotEmpty();
+    }
+
+    // ---------------------------------------------------------------------------------------------- /.../{dwldSe}/file
+    @DisplayName("GET " + _DownloadAreaCodeServiceApiConstants.REQUEST_URI_FILE)
+    @EnumSource(AreaCodeInfoRequest.DwldSe.class)
+    @ParameterizedTest
+    void readAreaCodeInfoFile__(final AreaCodeInfoRequest.DwldSe dwldSe) {
+        final var body = webTestClient()
+                .get()
+                .uri(b -> b.path(_DownloadAreaCodeServiceApiConstants.REQUEST_URI_FILE).build(dwldSe.text()))
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().contentTypeCompatibleWith(MediaType.TEXT_PLAIN)
+                .expectBody(String.class)
+                .returnResult()
+                .getResponseBody();
+        assertThat(body).isNotBlank();
+        final var uri = URI.create(body.strip());
+        assertThat(uri.getScheme()).isIn("http", "https");
+        assertThat(uri.getPath()).endsWith(".zip");
+    }
+
     // --------------------------------------------------------------------------------------- /.../{dwldSe}/fileContent
+
+    /**
+     * Checks the headers, and the first chunk only, of the (smallest) file; the full download is covered by the
+     * disabled test below.
+     */
+    @DisplayName("GET " + _DownloadAreaCodeServiceApiConstants.REQUEST_URI_FILE_CONTENT + "?attach=true (headers)")
+    @Test
+    void readAreaCodeInfoFileContent__headers() {
+        final var result = webTestClient()
+                .get()
+                .uri(b -> b.path(_DownloadAreaCodeServiceApiConstants.REQUEST_URI_FILE_CONTENT)
+                        .queryParam(_DownloadAreaCodeServiceApiConstants.PARAM_ATTACH, true)
+                        .build(AreaCodeInfoRequest.DwldSe._4.text()))
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().contentType("application/zip")
+                .expectHeader().value(HttpHeaders.CONTENT_DISPOSITION, v -> assertThat(v).startsWith("attachment"))
+                .returnResult(DataBuffer.class);
+        final var first = result.getResponseBody().blockFirst();
+        assertThat(first).isNotNull();
+        assertThat(first.readableByteCount()).isPositive();
+        DataBufferUtils.release(first);
+    }
+
     @Disabled("takes too long, baby")
     @DisplayName("GET " + _DownloadAreaCodeServiceApiConstants.REQUEST_URI_FILE_CONTENT)
     @EnumSource(AreaCodeInfoRequest.DwldSe.class)
