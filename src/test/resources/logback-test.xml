@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Logging for all tests, plain and Spring Boot alike; Spring Boot uses this file, being a standard location, in place of
+  logback-spring.xml. Built on Spring Boot's provided includes; no profiles.
+-->
 <configuration>
 
-  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
-    <encoder>
-      <!-- the service key is masked in messages -->
-      <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} -%kvp- %replace(%msg){'(?i)(servicekey=|servicekey, _genkey_1=)[^&amp;\s"]+', '$1****'}%n</pattern>
-    </encoder>
-  </appender>
+  <!-- the service key is masked in messages; defined before defaults.xml, which keeps an already-defined pattern -->
+  <property name="CONSOLE_LOG_PATTERN"
+            value="%d{HH:mm:ss.SSS} %5p [%t] %logger{36} : %replace(%m){'(?i)(servicekey=|servicekey, _genkey_1=)[^&amp;\s&quot;]+', '$1****'}%n%wEx"/>
+  <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+  <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
 
   <root level="debug">
     <appender-ref ref="CONSOLE"/>
